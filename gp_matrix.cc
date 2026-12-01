@@ -178,6 +178,29 @@ void gp_matrix::power(float gamma) {
     for(float *fp=f,*fe=f+mn;fp<fe;fp++) *fp=*fp<0?-pow(-*fp,gamma):pow(*fp,gamma);
 }
 
+/** Replaces the field by its natural logarithm, which suits a positive field
+ * with a long tail, such as a density: it gives the same weight to a halving
+ * as to a doubling, and stops a narrow peak taking most of the colour range.
+ * Values that are not positive have no logarithm, so they are counted and
+ * reported rather than quietly turned into infinities. */
+void gp_matrix::logarithm() {
+    int bad=0;
+    float lo=0;
+    for(float *fp=f,*fe=f+mn;fp<fe;fp++) if(*fp>0&&(lo==0||*fp<lo)) lo=*fp;
+    if(lo==0) {
+        fputs("bitmap_field: the field has no positive values to take the "
+              "logarithm of\n",stderr);
+        exit(1);
+    }
+    for(float *fp=f,*fe=f+mn;fp<fe;fp++) {
+        if(*fp>0) *fp=log(*fp);
+        else {bad++;*fp=log(lo);}
+    }
+    if(bad>0) fprintf(stderr,"bitmap_field: %d of %d values were not "
+                      "positive and have been set to the smallest positive "
+                      "value, %g\n",bad,mn,lo);
+}
+
 /** Crops the field values to a smaller rectangle.
  * \param[in] (ilo,ihi) the horitzontal indices to crop at (lower inclusive,
  *                      upper exclusive).

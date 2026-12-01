@@ -7,7 +7,8 @@
 #include "gp_pal_defs.hh"
 
 void syntax_message() {
-    fputs("Usage: ./bitmap_field [-g <gamma>] [-h] [-s] [-p <palette>] [-u <upsample>]\n"
+    fputs("Usage: ./bitmap_field [-g <gamma>] [-h] [-l] [-s] [-p <palette>]\n"
+          "                      [-u <upsample>]\n"
           "                      [-c <ilo> <ihi> <jlo> <jhi>]\n"
           "                      <field> <output_png> [<zlo> <zhi>]\n",stderr);
     exit(1);
@@ -20,7 +21,7 @@ int main(int argc,char **argv) {
 
     // Check for the -p option and if present read the exponent
     float gamma=1.;int ups=1,i=1,p_ind=0,ilo=0,ihi=0,jlo=0,jhi=0,h=0;
-    bool stagger=false,power=false,crop=false;
+    bool stagger=false,power=false,crop=false,logs=false;
     while(i+2<argc) {
         if(strcmp(argv[i],"-g")==0) {
             power=true;gamma=atof(argv[i+1]);i+=2;
@@ -38,6 +39,8 @@ int main(int argc,char **argv) {
                 return 1;
             }
             i+=2;
+        } else if(strcmp(argv[i],"-l")==0) {
+            logs=true;i++;
         } else if(strcmp(argv[i],"-s")==0) {
             stagger=true;
             i++;
@@ -71,6 +74,11 @@ int main(int argc,char **argv) {
         gp.crop(ilo,ihi,jlo,jhi);
     }
     if(power) gp.power(gamma);
+
+    // Any transform is applied before the colour limits are used, so limits
+    // given on the command line are in transformed units. That is how -g has
+    // always behaved and -l follows it.
+    if(logs) gp.logarithm();
 
     // Calculate the z scale, or use the specified values
     float zlo,zhi;

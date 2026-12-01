@@ -55,6 +55,7 @@ class gp_matrix {
         float circle_average(double x,double y,double r,double &mi,double &mx);
         void crop(int ilo,int ihi,int jlo,int jhi);
         void power(float gamma);
+        void logarithm();
         float average();
         void zero_project();
         void half_downsample();
