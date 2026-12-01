@@ -132,19 +132,21 @@ def main():
         line=line.strip()
         if not line or line.startswith('#'): continue
         f=line.split()
-        if len(f)!=5:
-            fail("'%s' line %d: expected 'name xmin ymin xmax ymax'"%(box,n))
+        stretch=len(f)==6 and f[5]=='stretch'
+        if len(f)!=5 and not stretch:
+            fail("'%s' line %d: expected 'name xmin ymin xmax ymax "
+                 "[stretch]'"%(box,n))
         name=f[0]
-        try: x0,y0,x1,y1=(float(v) for v in f[1:])
+        try: x0,y0,x1,y1=(float(v) for v in f[1:5])
         except ValueError: fail("'%s' line %d: non-numeric box"%(box,n))
         if x1<=x0 or y1<=y0:
             fail("'%s' line %d: empty plot box for '%s'"%(box,n,name))
-        entries.append((name,x0,y0,x1,y1))
+        entries.append((name,x0,y0,x1,y1,stretch))
     if not entries: fail("'%s' is empty: no @gpfig calls were made"%box)
 
     seen=set()
     puts=[]
-    for name,x0,y0,x1,y1 in entries:
+    for name,x0,y0,x1,y1,stretch in entries:
         if name in seen:
             fail("image '%s' is placed twice; each needs its own name"%name)
         seen.add(name)
@@ -157,7 +159,7 @@ def main():
         y0,y1=y0*sy,y1*sy
         bw,bh=x1-x0,y1-y0
         ar_png,ar_box=w/float(h),bw/float(bh)
-        if abs(ar_png-ar_box)>0.01*ar_box:
+        if not stretch and abs(ar_png-ar_box)>0.01*ar_box:
             sys.stderr.write(
                 "gpfig: warning: '%s' is %dx%d, aspect %.4f, but its plot box\n"
                 "       is %.2fx%.2f bp, aspect %.4f. The image will be\n"
