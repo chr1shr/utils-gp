@@ -20,10 +20,17 @@ def fail(m):
 
 def main():
     args=[a for a in sys.argv[1:] if not a.startswith('--')]
-    dpi=600
+    dpi=600; pad=0.01
+    skip=set()
     for i,a in enumerate(sys.argv):
-        if a=='--dpi' and i+1<len(sys.argv): dpi=int(sys.argv[i+1])
-    if len(args)!=1: fail("usage: gpbbox.py <figure>.tex [--dpi N]")
+        if a=='--dpi' and i+1<len(sys.argv):
+            dpi=int(sys.argv[i+1]); skip.add(i+1)
+        if a=='--pad' and i+1<len(sys.argv):
+            pad=float(sys.argv[i+1]); skip.add(i+1)
+    args=[a for i,a in enumerate(sys.argv[1:],1)
+          if not a.startswith('--') and i not in skip]
+    if len(args)!=1:
+        fail("usage: gpbbox.py <figure>.tex [--dpi N] [--pad INCHES]")
     tex=args[0]
     if not tex.endswith('.tex'): fail("argument must be the figure's .tex")
     if not os.path.exists(tex): fail("'%s' not found"%tex)
@@ -85,12 +92,18 @@ def main():
         print("slack    left %+.3f  right %+.3f  top %+.3f  bottom %+.3f in"
               %(L,R,T,B))
         print("         (negative means the ink spills past the canvas)")
-        if max(abs(L),abs(R),abs(T),abs(B))>0.01:
+        # A border line is drawn centred on the plot box, so trimming to the
+        # ink exactly cuts its outer half off and the edge of the figure
+        # comes out thinner than the rest. The recommendation therefore
+        # keeps a small pad on every side.
+        if max(abs(L-pad),abs(R-pad),abs(T-pad),abs(B-pad))>0.005:
             print()
-            print("to tighten: canvas %.3f x %.3f in"%(Wbp/72-L-R,Hbp/72-T-B))
-            print("            ax -= %.3f, ay -= %.3f"%(L,B))
+            print("to tighten, keeping a pad of %.3f in:"%pad)
+            print("   canvas %.3f x %.3f in"
+                  %(Wbp/72-L-R+2*pad,Hbp/72-T-B+2*pad))
+            print("   ax -= %.3f, ay -= %.3f"%(L-pad,B-pad))
         else:
-            print("\nthe canvas is tight")
+            print("\nthe canvas is tight, with the pad of %.3f in"%pad)
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
 
