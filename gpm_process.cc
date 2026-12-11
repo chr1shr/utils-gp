@@ -74,11 +74,13 @@ int main(int argc,char **argv) {
         }
     }
 
-    // Crop the field and output the stepped field if necessary
-    if(crop) fld.crop(x0,x1,y0,y1);
+    // Crop the field to the requested coordinate ranges if necessary, and
+    // output the field in either regular or stepped form
+    gp_matrix *out=crop?new gp_matrix(fld,x0,x1,y0,y1):&fld;
     bool std=strcmp(*ap,"-")==0;
     FILE *fp=std?stdout:gp_safe_fopen(*ap,"wb");
-    stepped?fld.output_stepped(fp):fld.output(fp);
+    stepped?out->output_stepped(fp):out->output(fp);
     if(std) fflush(stdout);
     else fclose(fp);
+    if(crop) delete out;
 }

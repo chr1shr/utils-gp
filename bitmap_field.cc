@@ -67,7 +67,7 @@ int main(int argc,char **argv) {
     // Apply cropping and the power transform if needed
     if(crop) {
         if(ihi>gp.m) {fprintf(stderr,"ihi mapped from %d to %d\n",ihi,gp.m);ihi=gp.m;}
-        if(jhi>gp.n) {fprintf(stderr,"jhi mapped from %d to %d\n",jhi,gp.n);jlo=gp.n;}
+        if(jhi>gp.n) {fprintf(stderr,"jhi mapped from %d to %d\n",jhi,gp.n);jhi=gp.n;}
         gp.crop(ilo,ihi,jlo,jhi);
     }
     if(power) gp.power(gamma);
