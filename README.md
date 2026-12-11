@@ -134,7 +134,7 @@ palettes. The following command will list the available palettes:
 Each palette can be referenced by its three-letter code or full name. A
 horizontal color bar for the "heat" palette can be created with the command
 ```Shell
-./color_bar h heat 600 100 heat.png
+./colorbar h heat 600 100 heat.png
 ```
 
 ### Creating bitmaps
@@ -203,7 +203,7 @@ Plots of the untrimmed and trimmed contours are shown below.
 
 
 ## Contact
-For questions about the code, contact [Chris Rycroft](http://seas.harvard.edu/~chr/).
+For questions about the code, contact [Chris Rycroft](https://people.math.wisc.edu/~chr/).
 
 ## References that use these utilities
 This set of utilities has been developed by Chris Rycroft since 2012 and have

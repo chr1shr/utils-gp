@@ -22,7 +22,7 @@ int main(int argc,char **argv) {
     if(strcmp(argv[1],"list")==0) {
         if(argc!=2) syntax_message();
         gp_list_palettes(stdout);
-        return 1;
+        return 0;
     }
 
     // Check the either Gnuplot or text output is requested

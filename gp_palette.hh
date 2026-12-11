@@ -53,7 +53,7 @@ class gp_palette {
          *                   the next entry upon completion. */
         inline void col(float fv,png_byte*& rp) {
             float re,gr,bl;
-            col(scale_and_clip(fv),re,gr,bl);
+            col_internal(scale_and_clip(fv),re,gr,bl);
             *(rp++)=static_cast<png_byte>(re+0.5);
             *(rp++)=static_cast<png_byte>(gr+0.5);
             *(rp++)=static_cast<png_byte>(bl+0.5);

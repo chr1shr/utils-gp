@@ -8,7 +8,7 @@ int main(int argc,char **argv) {
 
     // Check for the correct number of command-line arguments
     if(argc<2) {
-        fputs("Usage: ./gpm_metrics [-d] [-f] [-s] <input_field>\n\n"
+        fputs("Usage: ./gpm_metrics [-d] [-e] [-a] [-s] <input_field>\n\n"
               "Reads in a gnuplot matrix file and calculates various metrics. If no options\n"
               "are specified, then all metrics are printed in a human-readable format.\n"
               "Otherwise, specific metrics are printed as numbers for automatic parsing.\n\n"

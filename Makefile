@@ -14,7 +14,7 @@ depend:
 	$(cxx) -MM $(src) >Makefile.dep
 
 clean:
-	rm $(objs) $(execs)
+	rm -f $(objs) $(execs) libgpmtx.a gp_pal_defs.hh gp_pal_defs.cc
 
 gp_pal_defs%hh gp_pal_defs%cc: palettes.txt pal_parse.pl
 	perl pal_parse.pl
