@@ -904,13 +904,26 @@ void gp_matrix::l1_l2_norm(float &l1,float &l2) {
     l1*=fac;l2=sqrt(l2*fac);
 }
 
-/** Calculates the Lp norm of the field.
+/** Calculates the Lp norm of the field, ignoring NaN values. The values are
+ * divided by the infinity norm before being raised to the power p, so that
+ * each term is at most one: the sum cannot overflow for large values or
+ * large p, and values far below the maximum, which may underflow, contribute
+ * negligibly anyway.
  * \param[in] p the exponent to consider.
- * \return The computed norm. */
+ * \return The computed norm, or NaN if every value is NaN. */
 float gp_matrix::lp_norm(double p) {
-    double lp=pow(fabs(*f),p);
-    for(float *fp=f+1;fp<f+mn;fp++) lp+=pow(fabs(*fp),p);
-    return static_cast<float>(pow(lp/mn,1./p));
+
+    // A field that is zero, infinite or entirely NaN has that as its norm,
+    // and cannot be rescaled
+    double linf=linf_norm(),sum=0;
+    if(!(linf>0&&linf<std::numeric_limits<double>::infinity())) return linf;
+
+    // Sum the rescaled terms over the values that are not NaN
+    int c=0;
+    for(float *fp=f;fp<f+mn;fp++) if(!gp_isnan(*fp)) {
+        sum+=pow(fabs(*fp)/linf,p);c++;
+    }
+    return static_cast<float>(linf*pow(sum/c,1./p));
 }
 
 /** Calculates the infinity norm of the field, the largest absolute value,
