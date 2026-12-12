@@ -26,7 +26,7 @@ void gp_matrix_png_write(int m_,int n_,png_bytep *rowp,const char *filename) {
     if(!p) gp_matrix_png_abort("error creating write structure");
 
     png_infop info=png_create_info_struct(p);
-    if(!p) gp_matrix_png_abort("error creating info structure");
+    if(!info) gp_matrix_png_abort("error creating info structure");
 
     if(setjmp(png_jmpbuf(p))) gp_matrix_png_abort("setjmp error");
     png_init_io(p,fp);

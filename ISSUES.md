@@ -56,7 +56,7 @@ UBSan or with small test programs; items in B were found by reading it.
 
 ## B. Bugs found by reading the code
 
-- [ ] **B14.** `gp_matrix_png_write` tests `!p` after
+- [x] **B14.** `gp_matrix_png_write` tests `!p` after
   `png_create_info_struct` where it means `!info`.
 - [x] **B15.** In `col_internal`, an equally spaced palette at `fv==1` takes
   `k=n-1` and reads the stop after the last one (multiplied by zero, but out
@@ -83,8 +83,8 @@ UBSan or with small test programs; items in B were found by reading it.
 ## C. Cleanup
 
 - [ ] **C1.** `pal_parse.pl`: passes the long name as `sname` and the short
-  name as `lname` (`gp_list_palettes` swaps them back); dead `die "$@"`; no
-  `use strict`. ~~No validation of positions, RGB range, at least two
+  name as `lname` (`gp_list_palettes` swaps them back); ~~dead `die "$@"`~~
+  (removed with B16); no `use strict`. ~~No validation of positions, RGB range, at least two
   stops, or unique names~~ (done with B16).
 - [ ] **C2.** Dead code: `gp_matrix_bitmap_colorbar` is declared but never
   defined; `gpm_test.cc` is not built or cleaned (delete it, or make it a
