@@ -95,7 +95,14 @@ class gp_matrix {
             output_contours(hm,hc,fp);
             fclose(fp);
         }
-        void output_contours(float *hm,int hc,FILE *fp=stdout);
+        /** Outputs the contours of the field, tracing out each contour as a
+         * contiguous line for plotting in Gnuplot.
+         * \param[in] hm a pointer to an array of contour values to consider.
+         * \param[in] hc the number of elements in the array.
+         * \param[in] fp the file handle to write to. */
+        inline void output_contours(float *hm,int hc,FILE *fp=stdout) {
+            contours(hm,hc,NULL,fp);
+        }
         /** Outputs the contours of the field, tracing out each contour as a
          * contiguous line for plotting in Gnuplot, and removing parts of the
          * contours in regions where a given level set function is positive.
@@ -108,7 +115,16 @@ class gp_matrix {
             output_contours(hm,hc,phi,fp);
             fclose(fp);
         }
-        void output_contours(float *hm,int hc,gp_matrix &phi,FILE *fp=stdout);
+        /** Outputs the contours of the field, tracing out each contour as a
+         * contiguous line for plotting in Gnuplot, and removing parts of the
+         * contours in regions where a given level set function is positive.
+         * \param[in] hm a pointer to an array of contour values to consider.
+         * \param[in] hc the number of elements in the array.
+         * \param[in] phi a level set function in a gp_matrix class.
+         * \param[in] fp the file handle to write to. */
+        inline void output_contours(float *hm,int hc,gp_matrix &phi,FILE *fp=stdout) {
+            contours(hm,hc,&phi,fp);
+        }
         void output_bitmap(const char* filename,float zlo,float zhi,int p_ind=0);
         /** Outputs a color bitmap of the field information in PNG format, with
          * one pixel corresponding to each field value. The range of the color
@@ -157,6 +173,18 @@ class gp_matrix {
         bool move(int &i,int &j,bool &vert,bool &back,bool rem);
         void trace_path(int i,int j,bool vert,FILE *fp,float h);
         void trace_path(int i,int j,bool vert,FILE *fp,float h,gp_matrix &phi);
+        /** Traces out a single contour, removing the parts where a level set
+         * function is positive if one is given.
+         * \param[in] (i,j) the starting location to consider.
+         * \param[in] vert whether to start on a vertical edge.
+         * \param[in] fp a file handle to write to.
+         * \param[in] h the contour value to consider.
+         * \param[in] phi a pointer to the level set function, or NULL. */
+        inline void trace(int i,int j,bool vert,FILE *fp,float h,gp_matrix *phi) {
+            if(phi==NULL) trace_path(i,j,vert,fp,h);
+            else trace_path(i,j,vert,fp,h,*phi);
+        }
+        void contours(float *hm,int hc,gp_matrix *phi,FILE *fp);
         void ds_row_set(float pre,float *f2,float *f,int m2);
         void ds_row_add(float pre,float *f2,float *f,int m2);
         void ds_halve_range(float *&z,int d,int d2);

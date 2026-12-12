@@ -576,11 +576,14 @@ void gp_matrix::trace_path(int i,int j,bool vert,FILE *fp,float h,gp_matrix &phi
 }
 
 /** Outputs the contours of the field, tracing out each contour as a contiguous
- * line for plotting in Gnuplot.
+ * line for plotting in Gnuplot, and optionally removing parts of the contours
+ * in regions where a given level set function is positive.
  * \param[in] hm a pointer to an array of contour values to consider.
  * \param[in] hc the number of elements in the array.
+ * \param[in] phi a pointer to the level set function, or NULL to output the
+ *                complete contours.
  * \param[in] fp the file handle to write to. */
-void gp_matrix::output_contours(float *hm,int hc,FILE *fp) {
+void gp_matrix::contours(float *hm,int hc,gp_matrix *phi,FILE *fp) {
     s=new int[mn];
     int i,j,l;
 
@@ -603,9 +606,9 @@ void gp_matrix::output_contours(float *hm,int hc,FILE *fp) {
         // Output contours
         for(j=0;j<n-1;j++) for(i=0;i<m-1;i++) {
             l=s[i+m*j];
-            if(l==1||l==3||l==4||l==6||l==8) trace_path(i,j,true,fp,h);
-            if(l==2||l==5) trace_path(i,j,false,fp,h);
-            if(l==7) trace_path(i+1,j,true,fp,h);
+            if(l==1||l==3||l==4||l==6||l==8) trace(i,j,true,fp,h,phi);
+            if(l==2||l==5) trace(i,j,false,fp,h,phi);
+            if(l==7) trace(i+1,j,true,fp,h,phi);
         }
     }
 
@@ -632,46 +635,6 @@ void gp_matrix::block_indicators(float h) {
         }
         s[ij]=l;
     }
-}
-
-/** Outputs the contours of the field, tracing out each contour as a contiguous
- * line for plotting in Gnuplot, and removing parts of the contours in regions
- * where a given level set function is positive.
- * \param[in] hm a pointer to an array of contour values to consider.
- * \param[in] hc the number of elements in the array.
- * \param[in] phi a level set function in a gp_matrix class.
- * \param[in] filename the name of the file to write to. */
-void gp_matrix::output_contours(float *hm,int hc,gp_matrix &phi,FILE *fp) {
-    s=new int[mn];
-    int i,j,l;
-
-    // If multiple fields are requested, then compute the field limits to skip
-    // unused cases
-    float zlo,zhi;
-    if(hc>2) field_range(zlo,zhi);
-    else {zhi=std::numeric_limits<float>::max();zlo=-zhi;}
-
-    // Loop over the required contours
-    for(float *hp=hm;hp<hm+hc;hp++) {
-        float h=*hp;
-
-        // Skip if out of range
-        if(h<zlo||h>zhi) continue;
-
-        // Set up block indicators
-        block_indicators(h);
-
-        // Output contours
-        for(j=0;j<n-1;j++) for(i=0;i<m-1;i++) {
-            l=s[i+m*j];
-            if(l==1||l==3||l==4||l==6||l==8) trace_path(i,j,true,fp,h,phi);
-            if(l==2||l==5) trace_path(i,j,false,fp,h,phi);
-            if(l==7) trace_path(i+1,j,true,fp,h,phi);
-        }
-    }
-
-    // Close file and free dynamically allocated memory
-    delete [] s;
 }
 
 /** Downsamples the field by a factor of two, dealing with cases when the grid
