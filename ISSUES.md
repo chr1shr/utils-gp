@@ -180,8 +180,8 @@ the analyzer; D9–D13 are cleanup.
   converts implicitly to a matrix read from that file.
 - [ ] **D11.** `gp_palette::scale_and_clip` modifies its argument through a
   reference, which `col()` then does not use.
-- [ ] **D12.** Dead store in `output_bitmap_upsample` (`j=sta`, overwritten
-  before use).
+- [x] **D12.** Dead store in `output_bitmap_upsample` (`j=sta`, overwritten
+  before use). *Fixed.*
 - [ ] **D13.** cppcheck style items: pointer arguments and locals that could
   be `const`, helpers that could be `static`, variables whose scope could
   be reduced.

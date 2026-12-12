@@ -796,7 +796,7 @@ void gp_matrix::output_bitmap_upsample(const char* filename,int ups,bool stagger
     if(ups>INT_MAX/3/m||ups>INT_MAX/n) fatal_error("Upsampled image too large",1);
 
     // Create PNG bitmap array image
-    int sta=stagger?-(ups>>1):0,i,j=sta,jj,lj,uj,
+    int sta=stagger?-(ups>>1):0,i,j,jj,lj,uj,
         sm=ups*(stagger?m-1:m),sn=ups*(stagger?n-1:n);
     png_bytep *rowp=new png_bytep[sn];
 
