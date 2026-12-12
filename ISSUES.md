@@ -88,9 +88,10 @@ UBSan or with small test programs; items in B were found by reading it.
   (removed with B16); no `use strict`. ~~No validation of positions, RGB range, at least two
   stops, or unique names~~ (done with B16). *Fixed: rewritten with `use
   strict` and `use warnings`; the names go to the right arguments.*
-- [ ] **C2.** Dead code: `gp_matrix_bitmap_colorbar` is declared but never
+- [x] **C2.** Dead code: `gp_matrix_bitmap_colorbar` is declared but never
   defined; `gpm_test.cc` is not built or cleaned (delete it, or make it a
-  `make test` smoke target); the first `args=` in `gpbbox.py`.
+  `make test` smoke target); the first `args=` in `gpbbox.py`. *Fixed: all
+  three removed.*
 - [ ] **C3.** Duplication: the two `output_contours`/`trace_path` pairs (merge
   with a possibly-NULL `phi`); the two `circle_average`s; `ds_row_set`/
   `ds_row_add`; the phi-masking logic in `gpm_process` and `gpm_extrema`;

@@ -40,7 +40,7 @@ rendering movie frames.
 | `palettes.txt` | Palette definitions written as plain text. **Edit this file to add or change palettes.** |
 | `pal_parse.pl` | Generates `gp_pal_defs.hh/.cc` from `palettes.txt` (the Makefile runs it automatically). |
 | `gp_pal_defs.hh/.cc` | **Generated and git-ignored; don't edit.** Defines `gp_pal_cols[]`, `gp_pals[]`, `gp_pal_index()` and `gp_list_palettes()`. |
-| `*.cc` (others) | One file per executable (see below). `gpm_test.cc` is a scratch test and is not in the Makefile. |
+| `*.cc` (others) | One file per executable (see below). |
 
 ### palettes.txt format
 Each palette is a header line `# long_name [abc]`, where `abc` is the

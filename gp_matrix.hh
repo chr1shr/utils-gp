@@ -208,6 +208,4 @@ class gp_matrix {
         }
 };
 
-void gp_matrix_bitmap_colorbar(const char* filename,int wid,int hei,int ptype=0,double gamma=1.);
-
 #endif

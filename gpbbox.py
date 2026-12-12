@@ -19,7 +19,6 @@ def fail(m):
     sys.stderr.write("gpbbox: %s\n"%m); sys.exit(1)
 
 def main():
-    args=[a for a in sys.argv[1:] if not a.startswith('--')]
     dpi=600; pad=0.01
     skip=set()
     for i,a in enumerate(sys.argv):

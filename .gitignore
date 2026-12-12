@@ -65,7 +65,6 @@ gen_test
 gpm_extrema
 gpm_metrics
 gpm_process
-gpm_test
 gpp_info
 make_contour
 output_text
