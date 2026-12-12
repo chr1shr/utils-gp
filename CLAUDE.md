@@ -156,9 +156,10 @@ colors at its ends; the range itself must be finite.
 - `-n`: color for NaN values as six hex digits, optionally after `#`
   (default black). NaN values are also left out of the automatic range.
 - `-h`: halve the resolution; repeat to halve again.
-- `-u`: upsample by an integer factor from 1 to 32, with bilinear
-  interpolation.
-- `-s`: staggered upsampling.
+- `-u`: upsample by an integer factor from 1 to 32: each grid point
+  becomes a block of identical pixels (there is no interpolation).
+- `-s`: staggered upsampling: the blocks are centered on the grid points,
+  so those on the edges of the image are half size.
 - `-z`: PNG compression level from 0 to 9 (default 6). Compression is most
   of the run time: `-z 1` is about four times faster, for files about 50%
   larger.
