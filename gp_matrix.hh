@@ -167,11 +167,14 @@ class gp_matrix {
          *                  fractional position within the interval.
          * \param[in] d the number of grid points in this direction.
          * \return The index of the interval. With a single grid point there
-         *         is no interval, and the index and fraction are zero. */
+         *         is no interval, and the index and fraction are zero. A NaN
+         *         position uses the first interval, and stays NaN. */
         inline int interval(float &t,int d) {
             if(d<2) {t=0;return 0;}
-            int k=(int) t;
-            if(k<0) k=0;else if(k>d-2) k=d-2;
+
+            // Clamp before converting to int, since the conversion is
+            // undefined for NaN and for values beyond the range of int
+            int k=t>=d-2?d-2:(t>=1?int(t):0);
             t-=k;return k;
         }
         int bisection_search(float *q,float t,int lo,int hi);

@@ -167,9 +167,10 @@ the analyzer; D9–D13 are cleanup.
   libpng rejects with an unhelpful "setjmp error". *Fixed: these are fatal
   errors with clear messages, as is an upsampled image whose size overflows
   an `int`.*
-- [ ] **D6.** `interval()`, used by `field_lp` and the transects, converts a
+- [x] **D6.** `interval()`, used by `field_lp` and the transects, converts a
   float to `int` before clamping, which is undefined for NaN or huge
-  coordinates.
+  coordinates. *Fixed: the position is clamped as a float first;
+  a NaN position gives a NaN result.*
 - [ ] **D7.** A field containing ±infinity gives an infinite color range,
   which `gp_unit` treats like a zero-width range.
 - [ ] **D8.** `half_downsample` of a direction with two points leaves one
