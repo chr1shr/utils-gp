@@ -39,63 +39,27 @@ int main(int argc,char **argv) {
     // Open input file and levelset file
     gp_matrix fld(*(ap++));
 
-    // Clean the field and output
+    // If a level set is given, then only count points where it is negative
+    // (or positive, if reversed), by setting the others to NaN
     if(clean!=NULL) {
-        int i;bool start=true;
         gp_matrix phi(clean);
-
-        // If the cleaning option is requested and the phi field dimensions
-        // exactly match the main field dimensions, then just count each point
-        // based on the corresponding phi value
-        if(fld.m==phi.m&&fld.n==phi.n) {
-            for(i=0;i<fld.mn;i++) if((reverse?phi.f[i]>0:phi.f[i]<0)&&!gp_isnan(fld.f[i])) {
-                if(start) {
-                    vmin=vmax=fld.f[i];start=false;
-                } else {
-                    if(fld.f[i]<vmin) vmin=fld.f[i];
-                    else if (fld.f[i]>vmax) vmax=fld.f[i];
-                }
-            }
-
-        // If the cleaning option is requested and the phi field dimensions are
-        // one smaller than the main field dimensions, then assume the two fields
-        // are staggered with respect to each other. Count points depending on
-        // a linear interpolation of the phi field.
-        } else if(fld.m==phi.m+1&&fld.n==phi.n+1) {
-            int j,ij;
-            float ph;
-            for(ij=j=0;j<fld.n;j++) for(i=0;i<fld.m;i++,ij++) {
-                ph=phi.field_lp_int(i-0.5,j-0.5);
-                if((reverse?ph>0:ph<0)&&!gp_isnan(fld.f[ij])) {
-                    if(start) {
-                        vmin=vmax=fld.f[ij];start=false;
-                    } else {
-                        if(fld.f[ij]<vmin) vmin=fld.f[ij];
-                        else if (fld.f[ij]>vmax) vmax=fld.f[ij];
-                    }
-                }
-            }
-        } else {
+        float *pv=new float[fld.mn];
+        if(!fld.phi_values(phi,pv)) {
             fprintf(stderr,"Field dimensions (%d,%d) don't agree with phi dimensions (%d,%d)\n"
                     ,fld.m,fld.n,phi.m,phi.n);
             return 1;
         }
+        for(int i=0;i<fld.mn;i++) if(!(reverse?pv[i]>0:pv[i]<0))
+            fld.f[i]=std::numeric_limits<float>::quiet_NaN();
+        delete [] pv;
+    }
 
-        // There is a possibility that cleaning might result in no valid grid
-        // points. In this case, output an error.
-        if(start) {
-            fputs("No valid gridpoints found\n",stderr);
-            return 1;
-        }
-    } else {
-
-        // Find the extrema, which skips NaN values. If every value is NaN,
-        // then there are no valid grid points.
-        fld.field_range(vmin,vmax);
-        if(gp_isnan(vmin)) {
-            fputs("No valid gridpoints found\n",stderr);
-            return 1;
-        }
+    // Find the extrema, which skips NaN values. If every value is NaN, then
+    // there are no valid grid points.
+    fld.field_range(vmin,vmax);
+    if(gp_isnan(vmin)) {
+        fputs("No valid gridpoints found\n",stderr);
+        return 1;
     }
 
     // Output the extremal values

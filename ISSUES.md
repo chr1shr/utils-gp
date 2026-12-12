@@ -92,11 +92,12 @@ UBSan or with small test programs; items in B were found by reading it.
   defined; `gpm_test.cc` is not built or cleaned (delete it, or make it a
   `make test` smoke target); the first `args=` in `gpbbox.py`. *Fixed: all
   three removed.*
-- [ ] **C3.** Duplication: the two `output_contours`/`trace_path` pairs (merge
+- [x] **C3.** Duplication: the two `output_contours`/`trace_path` pairs (merge
   with a possibly-NULL `phi`); ~~the two `circle_average`s~~ (one now calls the other); ~~`ds_row_set`/
   `ds_row_add`~~ (merged; this fixed a bug where a one-column field added its
-  value twice when halving an odd number of rows); the phi-masking logic in `gpm_process` and `gpm_extrema`;
-  `gpm_extrema`'s own min/max loop; ~~`gpm_metrics` recomputing `dx, dy`~~ (done with A13).
+  value twice when halving an odd number of rows); ~~the phi-masking logic in `gpm_process` and `gpm_extrema`;
+  `gpm_extrema`'s own min/max loop~~ (now `gp_matrix::phi_values` and
+  `field_range`); ~~`gpm_metrics` recomputing `dx, dy`~~ (done with A13).
 - [ ] **C4.** Encapsulation: `s` (contour scratch space) is public;
   `fatal_error` could be a free function; `logarithm()` hard-codes
   `bitmap_field:` in its messages and calls `exit` itself.

@@ -54,24 +54,18 @@ int main(int argc,char **argv) {
     // Project field to have zero mean if requested
     if(project) fld.zero_project();
 
-    // Clean the field and output
+    // Clean the field where the level set function is positive (or
+    // negative, if reversed)
     if(clean!=NULL) {
-        int i;
         gp_matrix phi(clean);
-        if(fld.m==phi.m&&fld.n==phi.n) {
-            for(i=0;i<fld.mn;i++) if(reverse?phi.f[i]<0:phi.f[i]>0) fld.f[i]=val;
-        } else if(fld.m==phi.m+1&&fld.n==phi.n+1) {
-            int j,ij;
-            float ph;
-            for(ij=j=0;j<fld.n;j++) for(i=0;i<fld.m;i++,ij++) {
-                ph=phi.field_lp_int(i-0.5,j-0.5);
-                if(reverse?ph<0:ph>0) fld.f[ij]=val;
-            }
-        } else {
+        float *pv=new float[fld.mn];
+        if(!fld.phi_values(phi,pv)) {
             fprintf(stderr,"Field dimensions (%d,%d) don't agree with phi dimensions (%d,%d)\n"
                     ,fld.m,fld.n,phi.m,phi.n);
             return 1;
         }
+        for(int i=0;i<fld.mn;i++) if(reverse?pv[i]<0:pv[i]>0) fld.f[i]=val;
+        delete [] pv;
     }
 
     // Crop the field to the requested coordinate ranges if necessary, and

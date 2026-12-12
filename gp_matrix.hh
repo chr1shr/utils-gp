@@ -143,6 +143,7 @@ class gp_matrix {
             output_bitmap_upsample(filename,ups,stagger,zlo,zhi,p_ind);
         }
         void field_range(float &zlo,float &zhi);
+        bool phi_values(gp_matrix &phi,float *pv);
         void l1_l2_norm(float &l1,float &l2);
         float lp_norm(double p);
         float linf_norm();

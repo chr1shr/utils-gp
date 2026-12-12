@@ -829,6 +829,22 @@ void gp_matrix::output_bitmap_upsample(const char* filename,int ups,bool stagger
 #endif
 }
 
+/** Evaluates a level set function at each point of this field. The level set
+ * can have the same dimensions as the field, or one fewer in each direction,
+ * in which case the two are taken to be staggered, with the level set's points
+ * at the centers of the field's grid cells, and it is interpolated.
+ * \param[in] phi the level set function.
+ * \param[out] pv an array of mn values in which to store the results.
+ * \return Whether the dimensions are compatible; if not, pv is unchanged. */
+bool gp_matrix::phi_values(gp_matrix &phi,float *pv) {
+    if(m==phi.m&&n==phi.n) memcpy(pv,phi.f,mn*sizeof(float));
+    else if(m==phi.m+1&&n==phi.n+1) {
+        float *pp=pv;
+        for(int j=0;j<n;j++) for(int i=0;i<m;i++) *(pp++)=phi.field_lp_int(i-0.5,j-0.5);
+    } else return false;
+    return true;
+}
+
 /** Calculates the extremal values of the field, ignoring NaN values, which
  * mark cells that have been cleaned away.
  * \param[out] zlo the minimum field value, or NaN if every value is NaN.
