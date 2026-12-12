@@ -139,7 +139,7 @@ void gp_matrix::set_coordinate_ranges(double ax,double bx,double ay,double by) {
  * \param[in] (lo,hi) the lower and upper bounding indexes in the array to
  *                    start the search from.
  * \return The position the given value. */
-int gp_matrix::bisection_search(float *q,float t,int lo,int hi) {
+int gp_matrix::bisection_search(const float *q,float t,int lo,int hi) {
     if(q[lo]>=t) return lo;
     if(q[hi]<t) return hi+1;
     int d=hi-lo,e;

@@ -41,7 +41,7 @@ class gp_palette {
          * col_internal.
          * \param[in] fv the scalar.
          * \return The scaled and clipped value. */
-        inline float scale_and_clip(float fv) {
+        static inline float scale_and_clip(float fv) {
             float sv=(1/255.)*(fv*256-0.5);
             return sv>0?(sv<1?sv:1):0;
         }
@@ -66,7 +66,7 @@ class gp_palette {
 #endif
     private:
         void col_internal(float fv,float &re,float &gr,float &bl);
-        inline unsigned int clip(float fv) {
+        static inline unsigned int clip(float fv) {
             int v=static_cast<int>(fv+0.5);
             return v<0?0:(v>255?255:v);
         }

@@ -173,7 +173,7 @@ class gp_matrix {
          * \return The index of the interval. With a single grid point there
          *         is no interval, and the index and fraction are zero. A NaN
          *         position uses the first interval, and stays NaN. */
-        inline int interval(float &t,int d) {
+        static inline int interval(float &t,int d) {
             if(d<2) {t=0;return 0;}
 
             // Clamp before converting to int, since the conversion is
@@ -181,7 +181,7 @@ class gp_matrix {
             int k=t>=d-2?d-2:(t>=1?int(t):0);
             t-=k;return k;
         }
-        int bisection_search(float *q,float t,int lo,int hi);
+        static int bisection_search(const float *q,float t,int lo,int hi);
         bool move(int &i,int &j,bool &vert,bool &back,bool rem);
         void trace_path(int i,int j,bool vert,FILE *fp,float h);
         void trace_path(int i,int j,bool vert,FILE *fp,float h,gp_matrix &phi);
@@ -202,13 +202,13 @@ class gp_matrix {
          * \param[in,out] d the value to change.
          * \param[in] v the value to set or add.
          * \param[in] add whether to add rather than set. */
-        inline void ds_put(float &d,double v,bool add) {
+        static inline void ds_put(float &d,double v,bool add) {
             if(add) d+=v;else d=v;
         }
-        void ds_halve_range(float *&z,int d,int d2);
+        static void ds_halve_range(float *&z,int d,int d2);
         float xsep(int i,int j,float h);
         float ysep(int i,int j,float h);
-        inline void general_read(float *ff,int sz,FILE *fp) {
+        static inline void general_read(float *ff,int sz,FILE *fp) {
             if(fread(ff,sizeof(float),sz,fp)!=(unsigned int) sz) fatal_error("File input error",3);
         }
 
@@ -219,7 +219,7 @@ class gp_matrix {
         /** Calculates the norm of a given vector.
          * \param[in] (vx,vy) the vector coordinates.
          * \return The computed norm. */
-        inline float dis(float vx,float vy) {
+        static inline float dis(float vx,float vy) {
             return sqrt(vx*vx+vy*vy);
         }
         /** Calculates the value of a level set function in another gp_matrix

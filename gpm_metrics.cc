@@ -33,7 +33,7 @@ int main(int argc,char **argv) {
 
     // Read in the Gnuplot file. If it doesn't exist, there will be an error.
     gp_matrix fld(argv[argc-1]);
-    int &m=fld.m,&n=fld.n;
+    const int &m=fld.m,&n=fld.n;
     if(oflags==0) {
 
         // If no options were provided, then print the human-readable

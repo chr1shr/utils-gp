@@ -190,9 +190,14 @@ the analyzer; D9–D13 are cleanup.
   *Fixed: it takes its argument by value.*
 - [x] **D12.** Dead store in `output_bitmap_upsample` (`j=sta`, overwritten
   before use). *Fixed.*
-- [ ] **D13.** cppcheck style items: pointer arguments and locals that could
+- [x] **D13.** cppcheck style items: pointer arguments and locals that could
   be `const`, helpers that could be `static`, variables whose scope could
-  be reduced.
+  be reduced. *Fixed in part: the private helpers that don't use the object
+  (`interval`, `bisection_search`, `ds_put`, `ds_halve_range`,
+  `general_read`, `dis`, `scale_and_clip`, `clip`) are static, and
+  `bisection_search` takes a `const` pointer. The suggestions for local
+  variables are left alone, as they would go against the compact style
+  without changing the generated code.*
 
 ## Decisions
 
