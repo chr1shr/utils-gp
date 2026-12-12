@@ -2,6 +2,7 @@
 #include "gp_palette.hh"
 #include "gp_pal_defs.hh"
 
+#include <climits>
 #include <cstring>
 #include <limits>
 #include <vector>
@@ -12,10 +13,14 @@
 gp_matrix::gp_matrix(const char *filename) : nan_col(0) {
     FILE *fp=gp_safe_fopen(filename,"rb");
 
-    // Read in the grid size
+    // Read in the grid size, which must be a whole number from 1 to 2^24,
+    // the largest integer that a float holds exactly. Anything else, such as a
+    // negative or NaN value, means that this is not a binary matrix file.
     float q[1];
     if(fread(q,sizeof(float),1,fp)!=1) fatal_error("Can't read header",2);
-    m=int(*q+0.5);
+    if(!(*q>=1&&*q<=16777216&&*q==float(int(*q))))
+        fatal_error("Invalid grid size in header",2);
+    m=int(*q);
 
     // Read x information
     x=new float[m];
@@ -27,6 +32,7 @@ gp_matrix::gp_matrix(const char *filename) : nan_col(0) {
     ft.push_back(new float[m+1]);
     while(fread(ft[n],sizeof(float),m+1,fp)==(unsigned int) m+1) {
         ft.push_back(new float[m+1]);n++;
+        if(n>INT_MAX/m) fatal_error("Grid too large",3);
     }
     if(n==0||!feof(fp)) fatal_error("File input error",3);
     fclose(fp);
@@ -152,6 +158,7 @@ gp_matrix::~gp_matrix() {
  * are set to zero, since the coordinates are not known yet, and the NaN color
  * is set to black. */
 void gp_matrix::allocate() {
+    if(m<1||n<1||m>INT_MAX/n) fatal_error("Grid dimensions invalid",1);
     x=new float[m];
     y=new float[n];
     f=new float[mn=m*n];

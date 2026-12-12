@@ -12,9 +12,10 @@ int main(int argc,char **argv) {
         return 1;
     }
 
-    // Read in the grid resolution and check it is in a reasonable range
+    // Read in the grid resolution and check it is in a reasonable range. The
+    // upper limit is the largest size whose square fits in an int.
     int m=atoi(argv[1]);
-    if(m<2||m>65536) {
+    if(m<2||m>46340) {
         fputs("Grid size out of range\n",stderr);
         return 1;
     }

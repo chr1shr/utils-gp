@@ -70,9 +70,9 @@ UBSan or with small test programs; items in B were found by reading it.
   `bitmap_field -g` (it gives P(t^(1/γ)), they give P(t^γ)), and
   `output_text` ignores gamma for unequally spaced palettes. Latent, since
   `gpp_info` never passes a gamma.
-- [ ] **B18.** The file constructor trusts the header's `m` (not checked to
+- [x] **B18.** The file constructor trusts the header's `m` (not checked to
   be finite, positive or plausible).
-- [ ] **B19.** `gen_test` accepts sizes up to 65536, but `mn=m*n` overflows
+- [x] **B19.** `gen_test` accepts sizes up to 65536, but `mn=m*n` overflows
   `int` above 46340.
 - [ ] **B20.** `read()` does not check that the file's row count matches `n`.
 - [ ] **B21.** `average`, `zero_project` and `l1_l2_norm` accumulate in
@@ -103,7 +103,8 @@ UBSan or with small test programs; items in B were found by reading it.
   with status 0); mixed exit codes (2 vs 1); variables named `std`;
   `output_text` does not accept `-` for stdout or use `gp_safe_fopen`;
   `bitmap_field -u` is parsed with `atof`, and `-s` without `-u` is silently
-  ignored.
+  ignored; numeric arguments are read with `atoi`/`atof`, which accept
+  trailing junk (`gen_test 400x` runs with 400).
 - [ ] **C7.** Comments: typos ("horitzontal", "numbe", "paletter",
   "extramal", "valuesgq", "slighty"); `/*` instead of `/**` on `x_transect`
   and `y_extrema`; stale comments (`power()` says negatives become zero;
