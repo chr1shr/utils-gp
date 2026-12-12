@@ -7,7 +7,7 @@
 
 void syntax_error() {
     fputs("Error processing command-line arguments\n",stderr);
-    exit(2);
+    exit(1);
 }
 
 int main(int argc,char **argv) {
@@ -31,7 +31,7 @@ int main(int argc,char **argv) {
             clean=*(++ap);if(ap==ape) syntax_error();
         } else if(strcmp("-r",*ap)==0) reverse=true;
         else {
-            printf("gpm_extrema: unrecognized option \"%s\"\n",*ap);
+            fprintf(stderr,"gpm_extrema: unrecognized option \"%s\"\n",*ap);
             return 1;
         }
     }

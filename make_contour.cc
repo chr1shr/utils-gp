@@ -44,13 +44,13 @@ int main(int argc,char **argv) {
 
     // Open input file, output contours, and delete temporary memory
     gp_matrix gp(argv[q+1]);
-    bool std=strcmp(argv[q+2],"-")==0;
-    FILE *fp=std?stdout:gp_safe_fopen(argv[q+2],"w");
+    bool to_stdout=strcmp(argv[q+2],"-")==0;
+    FILE *fp=to_stdout?stdout:gp_safe_fopen(argv[q+2],"w");
     if(q==2) {
         gp_matrix phi(argv[2]);
         gp.output_contours(hm,hc,phi,fp);
     } else gp.output_contours(hm,hc,fp);
-    if(std) fflush(stdout);
+    if(to_stdout) fflush(stdout);
     else fclose(fp);
     delete [] hm;
 }

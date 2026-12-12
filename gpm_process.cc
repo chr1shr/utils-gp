@@ -7,7 +7,7 @@
 
 void syntax_error() {
     fputs("Error processing command-line arguments\n",stderr);
-    exit(2);
+    exit(1);
 }
 
 int main(int argc,char **argv) {
@@ -43,7 +43,7 @@ int main(int argc,char **argv) {
             crop=true;
         } else if(strcmp("-s",*ap)==0) stepped=true;
         else {
-            printf("gpm_process: unrecognized option \"%s\"\n",*ap);
+            fprintf(stderr,"gpm_process: unrecognized option \"%s\"\n",*ap);
             return 1;
         }
     }
@@ -71,10 +71,10 @@ int main(int argc,char **argv) {
     // Crop the field to the requested coordinate ranges if necessary, and
     // output the field in either regular or stepped form
     gp_matrix *out=crop?new gp_matrix(fld,x0,x1,y0,y1):&fld;
-    bool std=strcmp(*ap,"-")==0;
-    FILE *fp=std?stdout:gp_safe_fopen(*ap,"wb");
+    bool to_stdout=strcmp(*ap,"-")==0;
+    FILE *fp=to_stdout?stdout:gp_safe_fopen(*ap,"wb");
     stepped?out->output_stepped(fp):out->output(fp);
-    if(std) fflush(stdout);
+    if(to_stdout) fflush(stdout);
     else fclose(fp);
     if(crop) delete out;
 }

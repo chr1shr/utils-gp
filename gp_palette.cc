@@ -2,9 +2,9 @@
 #include "gp_pal_defs.hh"
 
 #include <cmath>
+#include <cstdlib>
 
 #ifdef HAS_PNG
-#include <cstdlib>
 #include <png.h>
 
 /** Prints an error message due to outputting a PNG image
@@ -138,9 +138,10 @@ void gp_palette::colorbar_horizontal(const char* filename,int wid,int hei,double
     delete [] rowp;
 #else
 
-    // Give a status message in the case where the code was compiled without
-    // the PNG library
-    puts("No PNG support");
+    // Report an error in the case where the code was compiled without the
+    // PNG library
+    fputs("No PNG support\n",stderr);
+    exit(1);
 #endif
 }
 
@@ -173,8 +174,9 @@ void gp_palette::colorbar_vertical(const char* filename,int wid,int hei,double g
     delete [] rowp;
 #else
 
-    // Give a status message in the case where the code was compiled without
-    // the PNG library
-    puts("No PNG support");
+    // Report an error in the case where the code was compiled without the
+    // PNG library
+    fputs("No PNG support\n",stderr);
+    exit(1);
 #endif
 }

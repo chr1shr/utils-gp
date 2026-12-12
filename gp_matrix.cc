@@ -766,9 +766,9 @@ void gp_matrix::output_bitmap(const char* filename,float zlo,float zhi,int p_ind
     delete [] rowp;
 #else
 
-    // Give a status message in the case where the code was compiled without
-    // the PNG library
-    puts("No PNG support");
+    // Report an error in the case where the code was compiled without the
+    // PNG library
+    fatal_error("No PNG support",1);
 #endif
 }
 
@@ -819,9 +819,9 @@ void gp_matrix::output_bitmap_upsample(const char* filename,int ups,bool stagger
     delete [] rowp;
 #else
 
-    // Give a status message in the case where the code was compiled without
-    // the PNG library
-    puts("No PNG support");
+    // Report an error in the case where the code was compiled without the
+    // PNG library
+    fatal_error("No PNG support",1);
 #endif
 }
 
