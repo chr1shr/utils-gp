@@ -122,7 +122,7 @@ plot [0:1] [0:1] 'waves.fe' matrix binary with image
 ```
 These two images are shown below.
 
-![3D plot (left) and heat map plot (right) of the waves test file](http://math.lbl.gov/~chr/utils-gp/gt1.png)
+![3D plot (left) and heat map plot (right) of the waves test file](https://people.math.wisc.edu/~chr/software/utils-gp/gt1.png)
 
 ### Palettes
 The tools contains a number of built-in palettes for plotting two-dimensional
@@ -172,12 +172,12 @@ scheme using
 ```
 The two resulting images are shown below.
 
+![Two bitmap images made from the waves test file](https://people.math.wisc.edu/~chr/software/utils-gp/gt2.png)
+
 With the `-n` option, **gpm_process** cleans with NaN rather than zero. NaN
 values are left out of the color range, and **bitmap_field** draws them in a
 separate color: black by default, or the hexadecimal color given with
 `-n RRGGBB`, such as `-n ffffff` for white.
-
-![Two bitmap images made from the waves test file](http://math.lbl.gov/~chr/utils-gp/gt2.png)
 
 ### Making a contour
 Contours of the waves test field can be made with the command
@@ -202,10 +202,10 @@ The superellipse zero contour can be calculated using
 ./make_contour sellipse.fe sellipse.ctr
 ```
 Note that if no contour values are given, then the utility just computes the
-zero contour. The waves contour can be trimmed to the superellipse
+zero contour. The waves contours can be trimmed to the superellipse
 with the command
 ```Shell
-./make_contour -p sellipse.fe waves.fe waves_trim.ctr
+./make_contour -p sellipse.fe waves.fe waves_trim.ctr r -1 0.5 5
 ```
 The trimmed contours and the superellipse can be plotted using the command
 ```Gnuplot
@@ -213,7 +213,7 @@ plot [0:1] [0:1] 'waves_trim.ctr' with lines, 'sellipse.ctr' with lines
 ```
 Plots of the untrimmed and trimmed contours are shown below.
 
-![Original contours (left) and trimmed contours (right) of the waves test file](http://math.lbl.gov/~chr/utils-gp/gt3.png)
+![Original contours (left) and trimmed contours (right) of the waves test file](https://people.math.wisc.edu/~chr/software/utils-gp/gt3.png)
 
 
 ## Contact
