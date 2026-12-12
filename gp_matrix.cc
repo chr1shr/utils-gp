@@ -11,7 +11,7 @@
 /** Initializes a gp_matrix class from a file in Gnuplot matrix binary format,
  * setting up the memory to match the file geometry.
  * \param[in] filename the file name to read. */
-gp_matrix::gp_matrix(const char *filename) : nan_col(0) {
+gp_matrix::gp_matrix(const char *filename) : nan_col(0), s(NULL) {
     FILE *fp=gp_safe_fopen(filename,"rb");
 
     // Read in the grid size, which must be a whole number from 1 to 2^24,
@@ -60,14 +60,14 @@ gp_matrix::gp_matrix(const char *filename) : nan_col(0) {
 /** Initializes a gp_matrix class, setting up the memory with specific
  * dimensions, but not filling in any data.
  * \param[in] (m_,n_) the grid dimensions. */
-gp_matrix::gp_matrix(int m_,int n_) {
+gp_matrix::gp_matrix(int m_,int n_) : s(NULL) {
     m=m_;n=n_;allocate();
 }
 
 /** Initializes a gp_matrix class as a copy of another gp_matrix class,
  * with its own copies of the coordinates and field values.
  * \param[in] gp a reference to the other gp_matrix class. */
-gp_matrix::gp_matrix(const gp_matrix &gp) {
+gp_matrix::gp_matrix(const gp_matrix &gp) : s(NULL) {
     m=gp.m;n=gp.n;allocate();
     memcpy(x,gp.x,m*sizeof(float));
     memcpy(y,gp.y,n*sizeof(float));
@@ -80,7 +80,7 @@ gp_matrix::gp_matrix(const gp_matrix &gp) {
  * \param[in] gp the existing gp_matrix to consider.
  * \param[in] (xmin,xmax) the x range to crop to.
  * \param[in] (ymin,ymax) the y range to crop to. */
-gp_matrix::gp_matrix(gp_matrix &gp,float xmin,float xmax,float ymin,float ymax) {
+gp_matrix::gp_matrix(gp_matrix &gp,float xmin,float xmax,float ymin,float ymax) : s(NULL) {
 
     // Check that the ranges are in order and overlap the grid; otherwise the
     // searches below would start past the end of the coordinate arrays
@@ -611,7 +611,7 @@ void gp_matrix::contours(float *hm,int hc,gp_matrix *phi,FILE *fp) {
     }
 
     // Free the indicator array
-    delete [] s;
+    delete [] s;s=NULL;
 }
 
 /** Set up the block indicators array for tracing a contour. For each grid

@@ -154,7 +154,7 @@ class gp_matrix {
         float linf_norm();
     private:
         /** The indicator field for constructing contours, allocated only
-         * while they are being traced. */
+         * while they are being traced, and NULL otherwise. */
         int *s;
         /** Assignment is not supported: it is declared but not defined, so
          * that an accidental assignment fails to compile rather than

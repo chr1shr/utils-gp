@@ -180,8 +180,9 @@ the analyzer; D9–D13 are cleanup.
 - [x] **D8.** `half_downsample` of a direction with two points leaves one
   point with a nonzero spacing, against the convention of A13. *Fixed: the
   spacings are recomputed with `set_spacings`.*
-- [ ] **D9.** The constructors leave the contour scratch pointer `s`
+- [x] **D9.** The constructors leave the contour scratch pointer `s`
   uninitialized (harmless today, since `contours` sets it before use).
+  *Fixed: it is NULL except while contours are traced.*
 - [ ] **D10.** `gp_matrix(const char*)` is not `explicit`, so a string
   converts implicitly to a matrix read from that file.
 - [ ] **D11.** `gp_palette::scale_and_clip` modifies its argument through a
