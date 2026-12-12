@@ -60,8 +60,8 @@ class gp_matrix {
         void x_transect(float ys,float *xt);
         void y_transect(float xs,float *yt);
         void y_extrema(float xs,float &fmin,float &fmax);
-        float circle_average(double x,double y,double r);
-        float circle_average(double x,double y,double r,double &mi,double &mx);
+        float circle_average(double xc,double yc,double r);
+        float circle_average(double xc,double yc,double r,double &mi,double &mx);
         void crop(int ilo,int ihi,int jlo,int jhi);
         void power(float gamma);
         void logarithm();

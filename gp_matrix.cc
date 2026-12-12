@@ -386,29 +386,26 @@ void gp_matrix::y_extrema(float xs,float &fmin,float &fmax) {
 }
 
 /** Calculates the average field value on a circle.
- * \param[in] (x,y) the center of the circle.
+ * \param[in] (xc,yc) the center of the circle.
  * \param[in] r the radius of the circle.
  * \return The average value. */
-float gp_matrix::circle_average(double x,double y,double r) {
-    const int sam=200;
-    const double tpi=6.283185307179586476925286766559,h=tpi/sam;
-    double th,av=field_lp(x+r,y);
-    for(th=h;th<tpi-0.5*h;th+=h) av+=field_lp(x+r*cos(th),y+r*sin(th));
-    return av/sam;
+float gp_matrix::circle_average(double xc,double yc,double r) {
+    double mi,mx;
+    return circle_average(xc,yc,r,mi,mx);
 }
 
 /** Calculates the average field value on a circle, also storing the minimum and
  * maximum of the sampled values.
- * \param[in] (x,y) the center of the circle.
+ * \param[in] (xc,yc) the center of the circle.
  * \param[in] r the radius of the circle.
  * \param[out] (mi,mx) the minimum and maximum of the sampled values.
  * \return The average value. */
-float gp_matrix::circle_average(double x,double y,double r,double &mi,double &mx) {
+float gp_matrix::circle_average(double xc,double yc,double r,double &mi,double &mx) {
     const int sam=200;
     const double tpi=6.283185307179586476925286766559,h=tpi/sam;
-    double th,av=field_lp(x+r,y),va;mi=mx=av;
+    double th,av=field_lp(xc+r,yc),va;mi=mx=av;
     for(th=h;th<tpi-0.5*h;th+=h) {
-        va=field_lp(x+r*cos(th),y+r*sin(th));
+        va=field_lp(xc+r*cos(th),yc+r*sin(th));
         av+=va;
         if(va<mi) mi=va;
         if(va>mx) mx=va;
