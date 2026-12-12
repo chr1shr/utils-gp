@@ -12,7 +12,7 @@ UBSan or with small test programs; items in B were found by reading it.
 - [x] **A2.** `delete` instead of `delete []` on arrays: in the file
   constructor (`gp_matrix.cc`, temporary rows, so every tool) and in
   `gp_palette::colorbar_vertical`.
-- [ ] **A3.** `l1_l2_norm` seeds the L1 sum with `*f` instead of `fabs(*f)`,
+- [x] **A3.** `l1_l2_norm` seeds the L1 sum with `*f` instead of `fabs(*f)`,
   so the L1 norm is wrong when `f[0]<0`.
 - [ ] **A4.** `y_extrema` interpolates with the whole grid coordinate `xs`
   instead of its fractional part, and seeds min and max with the

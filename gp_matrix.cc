@@ -829,7 +829,7 @@ void gp_matrix::field_range(float &zlo,float &zhi) {
  * \param[out] l1 the computed L1 norm.
  * \param[out] l2 the computed L2 norm. */
 void gp_matrix::l1_l2_norm(float &l1,float &l2) {
-    l1=*f;l2=*f*(*f);
+    l1=fabs(*f);l2=*f*(*f);
     for(float *fp=f+1;fp<f+mn;fp++) {
         l1+=fabs(*fp);l2+=*fp*(*fp);
     }
