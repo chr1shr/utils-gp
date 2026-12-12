@@ -141,6 +141,8 @@ the zero contour. `-p` removes the parts of each contour where `phi>0`.
 ```
 One pixel per grid point by default. Without `zlo zhi` the color range is
 stretched to the data range, and the range used is printed to stdout.
+Infinite values are left out of the automatic range and drawn in the
+colors at its ends; the range itself must be finite.
 - `-p`: palette (default: the first one in `palettes.txt`).
 - `-g`: gamma transform of the values, keeping their sign.
 - `-l`: natural logarithm of the values (non-positive values are reported

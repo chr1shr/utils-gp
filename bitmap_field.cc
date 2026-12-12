@@ -109,7 +109,7 @@ int main(int argc,char **argv) {
     float zlo,zhi;
     if(argc==i+4) zlo=gp_arg_double(argv[i+2]),zhi=gp_arg_double(argv[i+3]);
     else {
-        gp.field_range(zlo,zhi);
+        gp.field_range(zlo,zhi,true);
         printf("%g %g\n",zlo,zhi);
     }
 

@@ -171,8 +171,12 @@ the analyzer; D9–D13 are cleanup.
   float to `int` before clamping, which is undefined for NaN or huge
   coordinates. *Fixed: the position is clamped as a float first;
   a NaN position gives a NaN result.*
-- [ ] **D7.** A field containing ±infinity gives an infinite color range,
-  which `gp_unit` treats like a zero-width range.
+- [x] **D7.** A field containing ±infinity gives an infinite color range,
+  which `gp_unit` treats like a zero-width range. *Fixed: automatic color
+  ranges leave out infinite values, which are drawn in the end colors; an
+  infinite range given explicitly is a fatal error; and the scale is
+  computed in double precision, so that a finite range wider than the
+  largest float, such as -3e38 to 3e38, also works.*
 - [ ] **D8.** `half_downsample` of a direction with two points leaves one
   point with a nonzero spacing, against the convention of A13.
 - [ ] **D9.** The constructors leave the contour scratch pointer `s`

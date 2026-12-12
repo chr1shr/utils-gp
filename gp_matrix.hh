@@ -15,6 +15,10 @@ double gp_arg_double(const char *str);
  * \param[in] v the value to test.
  * \return Whether the value is NaN. */
 inline bool gp_isnan(float v) {return v!=v;}
+/** Tests whether a float is finite, i.e. neither infinite nor NaN. */
+inline bool gp_isfinite(float v) {return v-v==0;}
+/** Tests whether a float is positive or negative infinity. */
+inline bool gp_isinf(float v) {return v==v&&v-v!=0;}
 
 class gp_matrix {
     public:
@@ -134,16 +138,16 @@ class gp_matrix {
          * \param[in] filename the name of the file to write to. */
         inline void output_bitmap(const char* filename,int p_ind=0) {
             float zlo,zhi;
-            field_range(zlo,zhi);
+            field_range(zlo,zhi,true);
             output_bitmap(filename,zlo,zhi,p_ind);
         }
         void output_bitmap_upsample(const char* filename,int ups,bool stagger,float zlo,float zhi,int p_ind=0);
         inline void output_bitmap_upsample(const char* filename,int ups,bool stagger,int p_ind=0) {
             float zlo,zhi;
-            field_range(zlo,zhi);
+            field_range(zlo,zhi,true);
             output_bitmap_upsample(filename,ups,stagger,zlo,zhi,p_ind);
         }
-        void field_range(float &zlo,float &zhi);
+        void field_range(float &zlo,float &zhi,bool finite=false);
         bool phi_values(gp_matrix &phi,float *pv);
         void l1_l2_norm(float &l1,float &l2);
         float lp_norm(double p);

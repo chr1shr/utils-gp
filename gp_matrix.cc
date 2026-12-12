@@ -714,6 +714,15 @@ void gp_matrix::fatal_error(const char *p,int status) {
 }
 
 #ifdef HAS_PNG
+/** Computes the reciprocal of the width of a color range, in double precision
+ * so that the width of a range spanning most of the float values does not
+ * overflow.
+ * \param[in] (zlo,zhi) the range of field values, which must be finite.
+ * \return The reciprocal of the width, or zero if the range has zero width. */
+static inline double gp_izra(float zlo,float zhi) {
+    return zhi==zlo?0:1.0/(double(zhi)-zlo);
+}
+
 /** Maps a field value to the [0,1] range of a palette.
  * \param[in] v the field value.
  * \param[in] zlo the field value at the start of the palette.
@@ -721,8 +730,8 @@ void gp_matrix::fatal_error(const char *p,int status) {
  *                 range has zero width.
  * \return The mapped value. When the range has zero width, values below it
  *         map to 0, values above it to 1, and values equal to it to 0.5. */
-static inline float gp_unit(float v,float zlo,float izra) {
-    return izra!=0?(v-zlo)*izra:(v<zlo?0:(v>zlo?1:0.5f));
+static inline float gp_unit(float v,float zlo,double izra) {
+    return izra!=0?float((double(v)-zlo)*izra):(v<zlo?0:(v>zlo?1:0.5f));
 }
 
 /** Computes the PNG color of a field value. NaN values, which mark cells that
@@ -734,7 +743,7 @@ static inline float gp_unit(float v,float zlo,float izra) {
  * \param[in] nan_col the color for NaN values, as 0xRRGGBB.
  * \param[in,out] rp a pointer to where to store the PNG color, incremented to
  *                   the next entry upon completion. */
-static inline void gp_png_col(float v,float zlo,float izra,gp_palette &pal,
+static inline void gp_png_col(float v,float zlo,double izra,gp_palette &pal,
                               unsigned int nan_col,png_byte*& rp) {
     if(gp_isnan(v)) {
         *(rp++)=static_cast<png_byte>((nan_col>>16)&255);
@@ -747,17 +756,20 @@ static inline void gp_png_col(float v,float zlo,float izra,gp_palette &pal,
 /** Outputs a color bitmap of the field information in PNG format, with one
  * pixel corresponding to each field value.
  * \param[in] filename the name of the file to write to.
- * \param[in] (zlo,zhi) the range of field values to use in the color palette.
+ * \param[in] (zlo,zhi) the range of field values to use in the color
+ *                    palette, which must be finite.
  * \param[in] p_ind the palette index. */
 void gp_matrix::output_bitmap(const char* filename,float zlo,float zhi,int p_ind) {
 #ifdef HAS_PNG
+    if(gp_isinf(zlo)||gp_isinf(zhi)) fatal_error("The color range must be finite",1);
 
     // Create PNG bitmap array
     png_bytep *rowp=new png_bytep[n];
 
     // Assemble bitmap information
     int i,j;
-    float izra=zhi==zlo?0:1.0/(zhi-zlo),*fp=f;
+    double izra=gp_izra(zlo,zhi);
+    float *fp=f;
     for(j=n-1;j>=0;j--) {
         png_byte* rp=(rowp[j]=new png_byte[3*m]);
         for(i=0;i<m;i++,fp++) gp_png_col(*fp,zlo,izra,gp_pals[p_ind],nan_col,rp);
@@ -786,10 +798,12 @@ void gp_matrix::output_bitmap(const char* filename,float zlo,float zhi,int p_ind
  *                    values on the boundaries are halved in size; this works
  *                    best when ups is even, so that the halved blocks have a
  *                    clear size.
- * \param[in] (zlo,zhi) the range of field values to use in the color palette.
+ * \param[in] (zlo,zhi) the range of field values to use in the color
+ *                    palette, which must be finite.
  * \param[in] p_ind the palette index. */
 void gp_matrix::output_bitmap_upsample(const char* filename,int ups,bool stagger,float zlo,float zhi,int p_ind) {
 #ifdef HAS_PNG
+    if(gp_isinf(zlo)||gp_isinf(zhi)) fatal_error("The color range must be finite",1);
     if(ups<1) fatal_error("Upsampling factor must be at least 1",1);
     if(stagger&&(m<2||n<2))
         fatal_error("Staggered output needs at least two grid points in each direction",1);
@@ -801,7 +815,8 @@ void gp_matrix::output_bitmap_upsample(const char* filename,int ups,bool stagger
     png_bytep *rowp=new png_bytep[sn];
 
     // Assemble bitmap information
-    float izra=zhi==zlo?0:1.0/(zhi-zlo),*fp=f;
+    double izra=gp_izra(zlo,zhi);
+    float *fp=f;
     for(j=sta;j<sn;) {
         uj=j<=0?sn:sn-j;j+=ups;
         lj=j>=sn?0:sn-j;
@@ -852,16 +867,18 @@ bool gp_matrix::phi_values(gp_matrix &phi,float *pv) {
 
 /** Calculates the extremal values of the field, ignoring NaN values, which
  * mark cells that have been cleaned away.
- * \param[out] zlo the minimum field value, or NaN if every value is NaN.
- * \param[out] zhi the maximum field value, or NaN if every value is NaN. */
-void gp_matrix::field_range(float &zlo,float &zhi) {
+ * \param[out] zlo the minimum field value, or NaN if every value is skipped.
+ * \param[out] zhi the maximum field value, or NaN if every value is skipped.
+ * \param[in] finite whether to skip infinite values too, as is needed for a
+ *                   color range. */
+void gp_matrix::field_range(float &zlo,float &zhi,bool finite) {
     float *fp=f,*fe=f+mn;
-    while(fp<fe&&gp_isnan(*fp)) fp++;
+    while(fp<fe&&(finite?!gp_isfinite(*fp):gp_isnan(*fp))) fp++;
     if(fp==fe) {zlo=zhi=std::numeric_limits<float>::quiet_NaN();return;}
 
     // Later NaN values fail both comparisons, so they are skipped
     zlo=zhi=*fp;
-    for(fp++;fp<fe;fp++) {
+    for(fp++;fp<fe;fp++) if(!finite||gp_isfinite(*fp)) {
         if(*fp<zlo) zlo=*fp;
         if(*fp>zhi) zhi=*fp;
     }
