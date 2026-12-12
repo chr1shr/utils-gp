@@ -150,9 +150,10 @@ the analyzer; D9–D13 are cleanup.
   result is checked, so `gpm_process`, `make_contour`, `output_text` and
   `gen_test` exit with status 0 after a failed or partial write (e.g. a
   full disk). Only the PNG writer reports the error.
-- [ ] **D3.** `read()` does not validate the size header as the file
+- [x] **D3.** `read()` does not validate the size header as the file
   constructor does (B18): a NaN or out-of-range header gives undefined
-  behavior in the float-to-int conversion.
+  behavior in the float-to-int conversion. *Fixed: the header is compared with
+  `float(m)` directly.*
 - [ ] **D4.** `gpfig.py` looks for `\image{...}` files relative to the
   current directory, but Gnuplot runs in the figure's directory, so running
   it on `figs/a.gnuplot` from the parent directory fails.

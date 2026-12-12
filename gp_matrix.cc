@@ -186,10 +186,11 @@ void gp_matrix::read(const char *filename) {
     FILE *fp=gp_safe_fopen(filename,"rb");
 
     // Read in the horizontal grid size and check that it agrees with the
-    // current class allocation
+    // current class allocation. Since m is at most 2^24, float(m) is exact,
+    // and a NaN or fractional header fails the test.
     float q[1];
     if(fread(q,sizeof(float),1,fp)!=1) fatal_error("Can't read header",2);
-    if(int(*q+0.5)!=m) fatal_error("Size mismatch",6);
+    if(*q!=float(m)) fatal_error("Size mismatch",6);
 
     // Read x information
     general_read(x,m,fp);
