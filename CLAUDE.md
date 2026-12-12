@@ -59,14 +59,20 @@ the same form.
   undefined).
 - Analysis: `field_lp` (bilinear interpolation), `x_transect`/`y_transect`,
   `y_extrema`, `circle_average`, `field_range`, `average`, `l1_l2_norm`,
-  `lp_norm`, `linf_norm`.
+  `lp_norm`, `linf_norm`, and `phi_values` (a level set evaluated at each
+  field point, of the same size or staggered one point smaller).
+- NaN marks cleaned cells (`gpm_process -n`). The statistics and norms skip
+  NaN values (test with `gp_isnan`; `std::isnan` is not C++98), and bitmaps
+  draw them in `nan_col`.
 - Changing the field: `crop` (by **index**), `power` (gamma that keeps the
-  sign), `zero_project`, `half_downsample`, `set_coordinate_ranges`.
+  sign), `logarithm`, `zero_project`, `half_downsample`,
+  `set_coordinate_ranges`.
 - Output: `output` (binary matrix; writes to stdout by default),
   `output_stepped`, `output_contours` (optionally clipped by a level set
   `phi`), `output_bitmap`, `output_bitmap_upsample`.
-- Errors go through `fatal_error`/`gp_safe_fopen`, which print a message and
-  `exit()`. There are no exceptions.
+- Errors go through `fatal_error`/`gp_safe_fopen`, which print a message to
+  stderr and `exit()`. There are no exceptions. Tools read numeric arguments
+  with `gp_arg_int`/`gp_arg_double`, not `atoi`/`atof`.
 
 ### Style
 Compact C-style C++: `FILE*`/stdio rather than iostreams, raw
