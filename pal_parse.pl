@@ -35,7 +35,7 @@ while(<A>) {
             # the first color
             @a=split;$nu[$p]++;
             die "Can't parse color on line $l\n" unless $#a==2||$#a==3;
-            die "Inconsistent number of entries on line $\n" unless $#a=$n[$p];
+            die "Inconsistent number of entries on line $l\n" unless $#a==$n[$p];
             push @c,@a;
             die "$@ at line $l\n" if $@;
         }
