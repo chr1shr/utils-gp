@@ -17,17 +17,18 @@ UBSan or with small test programs; items in B were found by reading it.
 - [x] **A4.** `y_extrema` interpolates with the whole grid coordinate `xs`
   instead of its fractional part, and seeds min and max with the
   uninterpolated `f[i]`, skipping the interpolated value on row 0.
-- [ ] **A5.** The copy constructor `gp_matrix(gp_matrix&)` only allocates;
+- [x] **A5.** The copy constructor `gp_matrix(gp_matrix&)` only allocates;
   it copies no coordinates, values or spacings. There is no `operator=`, so
   an implicit assignment would share pointers and free them twice. Nothing in
-  this repository or its known users copies a `gp_matrix`. *Behavior to be
-  decided.*
+  this repository or its known users copies a `gp_matrix`. *Fixed: it makes
+  a full copy, and assignment is declared private and left undefined, so
+  it fails to compile.*
 - [x] **A6.** `dx, dy, xsp, ysp` are left uninitialized by the `(m,n)`
   constructor, the copy constructor and the coordinate-cropping constructor.
   (`crop()` itself keeps valid spacings on a uniform grid.) *Fixed: the
   cropping constructor and `crop()` compute them from the coordinates; the
   `(m,n)` and copy constructors set them to zero until coordinates are set.
-  Whether the copy constructor should copy them is part of A5.*
+  The copy constructor now copies them (A5).*
 - [x] **A7.** The coordinate-cropping constructor reads past the coordinate
   arrays when the range lies beyond the grid (`bisection_search` is called
   with `lo=gp.m`), and gives a one-column field when the range lies before
@@ -126,4 +127,4 @@ UBSan or with small test programs; items in B were found by reading it.
 - NaN cells are drawn in a separate color: black by default, overridable
   (A10).
 - `gpm_process` projecting to zero mean before cleaning is intended.
-- The copy constructor (A5) is pending review.
+- The copy constructor makes a full copy, and assignment is disabled (A5).

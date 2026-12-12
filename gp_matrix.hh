@@ -44,7 +44,7 @@ class gp_matrix {
         unsigned int nan_col;
         gp_matrix(const char* filename);
         gp_matrix(int m_,int n_);
-        gp_matrix(gp_matrix& gp);
+        gp_matrix(const gp_matrix &gp);
         gp_matrix(gp_matrix &gp,float xmin,float xmax,float ymin,float ymax);
         ~gp_matrix();
         void read(const char* filename);
@@ -130,6 +130,10 @@ class gp_matrix {
         void l1_l2_norm(float &l1,float &l2);
         float lp_norm(double p);
     private:
+        /** Assignment is not supported: it is declared but not defined, so
+         * that an accidental assignment fails to compile rather than
+         * sharing arrays between two matrices. */
+        gp_matrix& operator=(const gp_matrix &gp);
         /** Determines if a grid index is out of bounds.
          * \param[in] (i,j) the grid index to consider.
          * \return Whether the index is out of bounds or not. */

@@ -53,8 +53,10 @@ the same form.
 - Public data: `m, n, mn` (sizes), `x[m]`, `y[n]`, `f[mn]` (row-major:
   `f[i+m*j]`), and `dx, dy, xsp, ysp` (spacing and its reciprocal, assuming
   a uniform grid).
-- Constructors: from a file, empty `(m,n)`, copy, and a cropped copy of
-  another matrix by coordinate range `(gp, xmin, xmax, ymin, ymax)`.
+- Constructors: from a file, empty `(m,n)`, copy (a full copy), and a
+  cropped copy of another matrix by coordinate range
+  `(gp, xmin, xmax, ymin, ymax)`. Assignment is disabled (private and
+  undefined).
 - Analysis: `field_lp` (bilinear interpolation), `x_transect`/`y_transect`,
   `y_extrema`, `circle_average`, `field_range`, `average`, `l1_l2_norm`,
   `lp_norm`.

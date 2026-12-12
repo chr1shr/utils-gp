@@ -54,11 +54,16 @@ gp_matrix::gp_matrix(int m_,int n_) {
     m=m_;n=n_;allocate();
 }
 
-/** Initializes a gp_matrix class, setting up the memory with dimensions that
- * match another gp_matrix class.
+/** Initializes a gp_matrix class as a copy of another gp_matrix class,
+ * with its own copies of the coordinates and field values.
  * \param[in] gp a reference to the other gp_matrix class. */
-gp_matrix::gp_matrix(gp_matrix &gp) {
+gp_matrix::gp_matrix(const gp_matrix &gp) {
     m=gp.m;n=gp.n;allocate();
+    memcpy(x,gp.x,m*sizeof(float));
+    memcpy(y,gp.y,n*sizeof(float));
+    memcpy(f,gp.f,mn*sizeof(float));
+    dx=gp.dx;dy=gp.dy;xsp=gp.xsp;ysp=gp.ysp;
+    nan_col=gp.nan_col;
 }
 
 /** Initializes a gp_matrix class as a cropped part of another gp_matrix.
