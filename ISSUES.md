@@ -62,7 +62,7 @@ UBSan or with small test programs; items in B were found by reading it.
   `k=n-1` and reads the stop after the last one (multiplied by zero, but out
   of bounds if the last palette in the file is equally spaced). Clamp to
   `n-2`.
-- [ ] **B16.** In `col_internal`, an unequally spaced palette whose last
+- [x] **B16.** In `col_internal`, an unequally spaced palette whose last
   position is below 1 lets `cp` reach the last stop and read past it; two
   stops at the same position divide by zero. `pal_parse.pl` checks for
   neither.
@@ -84,8 +84,8 @@ UBSan or with small test programs; items in B were found by reading it.
 
 - [ ] **C1.** `pal_parse.pl`: passes the long name as `sname` and the short
   name as `lname` (`gp_list_palettes` swaps them back); dead `die "$@"`; no
-  `use strict`; no validation of positions (increasing, 0 to 1, distinct),
-  RGB range, at least two stops, or unique short names.
+  `use strict`. ~~No validation of positions, RGB range, at least two
+  stops, or unique names~~ (done with B16).
 - [ ] **C2.** Dead code: `gp_matrix_bitmap_colorbar` is declared but never
   defined; `gpm_test.cc` is not built or cleaned (delete it, or make it a
   `make test` smoke target); the first `args=` in `gpbbox.py`.
