@@ -790,7 +790,6 @@ void gp_matrix::output_bitmap(const char* filename,float zlo,float zhi,int p_ind
  * \param[in] p_ind the palette index. */
 void gp_matrix::output_bitmap_upsample(const char* filename,int ups,bool stagger,float zlo,float zhi,int p_ind) {
 #ifdef HAS_PNG
-    printf("%g %g\n",zlo,zhi);
 
     // Create PNG bitmap array image
     int sta=stagger?-(ups>>1):0,i,j=sta,jj,lj,uj,

@@ -40,7 +40,7 @@ UBSan or with small test programs; items in B were found by reading it.
   `field_range` and the tools report `nan`, and are passed to the palette as
   NaN (undefined behavior). *Decision: draw NaN in a separate color, black
   by default, with an option to override it.*
-- [ ] **A11.** `output_bitmap_upsample` prints `zlo zhi` itself, so
+- [x] **A11.** `output_bitmap_upsample` prints `zlo zhi` itself, so
   `bitmap_field -u` prints the range twice, or prints it when a range was
   given on the command line.
 - [ ] **A12.** `output_stepped` never frees its row buffer, and allocates
