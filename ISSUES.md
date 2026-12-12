@@ -141,9 +141,11 @@ AddressSanitizer runs over many grid sizes, and fuzzed input files. D1–D4
 were confirmed by running the code; D5–D8 were found by reading it or by
 the analyzer; D9–D13 are cleanup.
 
-- [ ] **D1.** A file that ends partway through a row is accepted: the
+- [x] **D1.** A file that ends partway through a row is accepted: the
   partial row is dropped and the field silently has fewer rows (a 12×12
-  file cut to 600 bytes reads as 12×10, exit status 0).
+  file cut to 600 bytes reads as 12×10, exit status 0). *Fixed: this is a
+  fatal error. A file cut exactly at the end of a row is still a valid
+  matrix and can't be detected.*
 - [ ] **D2.** Write errors are ignored: no `fwrite`, `fprintf` or `fclose`
   result is checked, so `gpm_process`, `make_contour`, `output_text` and
   `gen_test` exit with status 0 after a failed or partial write (e.g. a

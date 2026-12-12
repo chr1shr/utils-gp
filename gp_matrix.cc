@@ -27,14 +27,17 @@ gp_matrix::gp_matrix(const char *filename) : nan_col(0) {
     x=new float[m];
     general_read(x,m,fp);
 
-    // Read field information into dynamically extended memory
+    // Read field information into dynamically extended memory. The file
+    // must end exactly at the end of a row.
     std::vector<float*> ft;
+    size_t k;
     n=0;
     ft.push_back(new float[m+1]);
-    while(fread(ft[n],sizeof(float),m+1,fp)==(unsigned int) m+1) {
+    while((k=fread(ft[n],sizeof(float),m+1,fp))==size_t(m+1)) {
         ft.push_back(new float[m+1]);n++;
         if(n>INT_MAX/m) fatal_error("Grid too large",3);
     }
+    if(k!=0) fatal_error("File ends partway through a row",3);
     if(n==0||!feof(fp)) fatal_error("File input error",3);
     fclose(fp);
 
