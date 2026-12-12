@@ -32,7 +32,7 @@ UBSan or with small test programs; items in B were found by reading it.
   arrays when the range lies beyond the grid (`bisection_search` is called
   with `lo=gp.m`), and gives a one-column field when the range lies before
   it. Reversed ranges are not rejected.
-- [ ] **A8.** `bitmap_field -c` with `ilo>=ihi` (or `jlo>=jhi`, or `ilo>=m`)
+- [x] **A8.** `bitmap_field -c` with `ilo>=ihi` (or `jlo>=jhi`, or `ilo>=m`)
   makes `crop()` allocate a negative size and abort.
 - [ ] **A9.** A constant field (or `zlo==zhi`) gives `izra=inf`, so the
   palette is evaluated at NaN, which is undefined behavior.

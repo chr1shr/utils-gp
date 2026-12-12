@@ -221,6 +221,8 @@ void gp_matrix::logarithm() {
  * \param[in] (jlo,jhi) the vertical indices to crop at (lower inclusive, upper
  *                      exclusive). */
 void gp_matrix::crop(int ilo,int ihi,int jlo,int jhi) {
+    if(ilo<0||jlo<0||ihi>m||jhi>n||ilo>=ihi||jlo>=jhi)
+        fatal_error("Crop indices invalid",1);
 
     // Allocate memory for the cropped field and coordinate ranges
     int m_=ihi-ilo;n=jhi-jlo;mn=m_*n;

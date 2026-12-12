@@ -71,6 +71,10 @@ int main(int argc,char **argv) {
     if(crop) {
         if(ihi>gp.m) {fprintf(stderr,"ihi mapped from %d to %d\n",ihi,gp.m);ihi=gp.m;}
         if(jhi>gp.n) {fprintf(stderr,"jhi mapped from %d to %d\n",jhi,gp.n);jhi=gp.n;}
+        if(ilo>=ihi||jlo>=jhi) {
+            fprintf(stderr,"Crop range [%d,%d) x [%d,%d) is empty\n",ilo,ihi,jlo,jhi);
+            return 1;
+        }
         gp.crop(ilo,ihi,jlo,jhi);
     }
     if(power) gp.power(gamma);
