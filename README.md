@@ -220,6 +220,17 @@ Plots of the untrimmed and trimmed contours are shown below.
 
 ![Original contours (left) and trimmed contours (right) of the waves test file](https://people.math.wisc.edu/~chr/software/utils-gp/gt3.png)
 
+With the `-b` option, given before any other options, the contours are
+written in binary: each point is a pair of 32-bit floats, and each segment
+ends with a pair of NaNs, at which Gnuplot breaks the line. The files are
+about half the size of the text ones and load faster, which helps with very
+large sets of contours. They are plotted with
+```Gnuplot
+plot 'waves_trim.bin' binary format='%float32%float32' using 1:2 with lines
+```
+This relies on Gnuplot treating NaN as an invalid point, so it doesn't work
+with `set datafile missing NaN`, which would join the segments together.
+
 
 ## Contact
 For questions about the code, contact [Chris Rycroft](https://people.math.wisc.edu/~chr/).

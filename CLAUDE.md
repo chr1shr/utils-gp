@@ -69,9 +69,10 @@ the same form.
   `set_coordinate_ranges`.
 - Output: `output` (binary matrix; writes to stdout by default),
   `output_stepped`, `output_contours` (optionally clipped by a level set
-  `phi`), `output_bitmap`, `output_bitmap_upsample`. Bitmaps use the
-  public members `nan_col` (color for NaN) and `png_level` (zlib level, or
-  -1 for libpng's default).
+  `phi`; text, or binary when `bin_contours` is set), `output_bitmap`,
+  `output_bitmap_upsample`. Bitmaps use the public members `nan_col`
+  (color for NaN) and `png_level` (zlib level, or -1 for libpng's
+  default).
 - Errors go through `fatal_error`/`gp_safe_fopen`, which print a message to
   stderr and `exit()`. There are no exceptions. Tools read numeric arguments
   with `gp_arg_int`/`gp_arg_double`, not `atoi`/`atof`. Output files, and
@@ -132,12 +133,16 @@ dimension rules are the same as for `gpm_extrema`.
 
 ### make_contour: trace contours
 ```
-./make_contour [-p <phi>] <in_file> <out_file|-> [h1 h2 ...]
-./make_contour [-p <phi>] <in_file> <out_file|-> r <start> <incr> <n>
+./make_contour [-b] [-p <phi>] <in_file> <out_file|-> [h1 h2 ...]
+./make_contour [-b] [-p <phi>] <in_file> <out_file|-> r <start> <incr> <n>
 ```
 Writes contour polylines as text (`x y` per line, blank lines between
 segments), ready for `plot 'file' with lines`. With no heights it traces
 the zero contour. `-p` removes the parts of each contour where `phi>0`.
+`-b` (which must come first) writes binary instead: float32 `(x,y)` pairs,
+with a NaN pair ending each segment (the library's `bin_contours` flag).
+Plot with `binary format='%float32%float32' using 1:2 with lines`. Files
+are about half the size; Gnuplot's memory use is the same either way.
 
 ### bitmap_field: render a field to PNG
 ```
