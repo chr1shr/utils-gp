@@ -27,8 +27,6 @@ class gp_matrix {
         float *y;
         /** The field values at the grid points. */
         float *f;
-        /** The indicator field for constructing contours. */
-        int *s;
         /** The horizontal grid spacing, assuming that the grid x coordinates
          * are equally spaced. */
         float dx;
@@ -148,6 +146,9 @@ class gp_matrix {
         float lp_norm(double p);
         float linf_norm();
     private:
+        /** The indicator field for constructing contours, allocated only
+         * while they are being traced. */
+        int *s;
         /** Assignment is not supported: it is declared but not defined, so
          * that an accidental assignment fails to compile rather than
          * sharing arrays between two matrices. */
@@ -201,16 +202,15 @@ class gp_matrix {
             if(fread(ff,sizeof(float),sz,fp)!=(unsigned int) sz) fatal_error("File input error",3);
         }
 
-        void read_internal(FILE *fp);
-        void fatal_error(const char *p,int status);
+        static void fatal_error(const char *p,int status);
         void block_indicators(float h);
         void allocate();
         void set_spacings();
         /** Calculates the norm of a given vector.
-         * \param[in] (x,y) the vector coordinates.
+         * \param[in] (vx,vy) the vector coordinates.
          * \return The computed norm. */
-        inline float dis(float x,float y) {
-            return sqrt(x*x+y*y);
+        inline float dis(float vx,float vy) {
+            return sqrt(vx*vx+vy*vy);
         }
         /** Calculates the value of a level set function in another gp_matrix
          * class at an edge position within the contour algorithm.

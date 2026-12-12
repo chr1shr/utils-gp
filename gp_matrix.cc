@@ -223,18 +223,14 @@ void gp_matrix::logarithm() {
     int bad=0;
     float lo=0;
     for(float *fp=f,*fe=f+mn;fp<fe;fp++) if(*fp>0&&(lo==0||*fp<lo)) lo=*fp;
-    if(lo==0) {
-        fputs("bitmap_field: the field has no positive values to take the "
-              "logarithm of\n",stderr);
-        exit(1);
-    }
+    if(lo==0) fatal_error("Can't take the logarithm: the field has no positive values",1);
     for(float *fp=f,*fe=f+mn;fp<fe;fp++) {
         if(*fp>0) *fp=log(*fp);
         else if(!gp_isnan(*fp)) {bad++;*fp=log(lo);}
     }
-    if(bad>0) fprintf(stderr,"bitmap_field: %d of %d values were not "
-                      "positive and have been set to the smallest positive "
-                      "value, %g\n",bad,mn,lo);
+    if(bad>0) fprintf(stderr,"Logarithm: %d of %d values were not positive "
+                      "and have been set to the smallest positive value, %g\n",
+                      bad,mn,lo);
 }
 
 /** Crops the field values to a smaller rectangle.

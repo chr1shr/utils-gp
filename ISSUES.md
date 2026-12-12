@@ -98,11 +98,14 @@ UBSan or with small test programs; items in B were found by reading it.
   value twice when halving an odd number of rows); ~~the phi-masking logic in `gpm_process` and `gpm_extrema`;
   `gpm_extrema`'s own min/max loop~~ (now `gp_matrix::phi_values` and
   `field_range`); ~~`gpm_metrics` recomputing `dx, dy`~~ (done with A13).
-- [ ] **C4.** Encapsulation: `s` (contour scratch space) is public;
+- [x] **C4.** Encapsulation: `s` (contour scratch space) is public;
   `fatal_error` could be a free function; `logarithm()` hard-codes
-  `bitmap_field:` in its messages and calls `exit` itself.
-- [ ] **C5.** `-Wshadow`: parameters of `circle_average`, `dis` and
-  `ds_row_*` shadow members.
+  `bitmap_field:` in its messages and calls `exit` itself. *Fixed: `s` is
+  private, `fatal_error` is a static member, `logarithm()` uses it, and the
+  never-defined `read_internal` declaration is removed.*
+- [x] **C5.** `-Wshadow`: parameters of `circle_average`, `dis` and
+  `ds_row_*` shadow members. *Fixed: every file is clean with `-Wall
+  -Wextra -Wshadow`.*
 - [ ] **C6.** Tool consistency: some errors go to stdout ("unrecognized
   option" in `gpm_process`/`gpm_extrema`, "No PNG support", which also exits
   with status 0); mixed exit codes (2 vs 1); variables named `std`;
