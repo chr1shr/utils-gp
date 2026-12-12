@@ -263,12 +263,11 @@ void gp_matrix::crop(int ilo,int ihi,int jlo,int jhi) {
     set_spacings();
 }
 
-/** Projects the field values to have zero mean. */
+/** Projects the field values to have zero mean. The mean is computed as in
+ * average, ignoring NaN values, which are left as they are. */
 void gp_matrix::zero_project() {
-    float sum=0;
-    for(float *fp=f,*fe=f+mn;fp<fe;fp++) sum+=*fp;
-    sum/=mn;
-    for(float *fp=f,*fe=f+mn;fp<fe;fp++) *fp-=sum;
+    float av=average();
+    for(float *fp=f,*fe=f+mn;fp<fe;fp++) *fp-=av;
 }
 
 /** Outputs the data in the Gnuplot matrix binary format.
@@ -902,16 +901,17 @@ void gp_matrix::field_range(float &zlo,float &zhi) {
     }
 }
 
-/** Calculates the L1 and L2 norms of the field.
- * \param[out] l1 the computed L1 norm.
- * \param[out] l2 the computed L2 norm. */
+/** Calculates the L1 and L2 norms of the field, ignoring NaN values. The sums
+ * are accumulated in double precision.
+ * \param[out] l1 the computed L1 norm, or NaN if every value is NaN.
+ * \param[out] l2 the computed L2 norm, or NaN if every value is NaN. */
 void gp_matrix::l1_l2_norm(float &l1,float &l2) {
-    l1=fabs(*f);l2=*f*(*f);
-    for(float *fp=f+1;fp<f+mn;fp++) {
-        l1+=fabs(*fp);l2+=*fp*(*fp);
+    double s1=0,s2=0;int c=0;
+    for(float *fp=f;fp<f+mn;fp++) if(!gp_isnan(*fp)) {
+        s1+=fabs(*fp);s2+=double(*fp)*(*fp);c++;
     }
-    float fac=1./mn;
-    l1*=fac;l2=sqrt(l2*fac);
+    if(c==0) {l1=l2=std::numeric_limits<float>::quiet_NaN();return;}
+    l1=static_cast<float>(s1/c);l2=static_cast<float>(sqrt(s2/c));
 }
 
 /** Calculates the Lp norm of the field, ignoring NaN values. The values are
@@ -946,12 +946,13 @@ float gp_matrix::linf_norm() {
     return zlo>zhi?zlo:zhi;
 }
 
-/** Calculates the mean value of the field, ignoring NaN values.
+/** Calculates the mean value of the field, ignoring NaN values. The sum is
+ * accumulated in double precision.
  * \return The mean value, or NaN if every value is NaN. */
 float gp_matrix::average() {
-    float av=0;int c=0;
+    double av=0;int c=0;
     for(float *fp=f;fp<f+mn;fp++) if(!gp_isnan(*fp)) {av+=*fp;c++;}
-    return c>0?av/c:std::numeric_limits<float>::quiet_NaN();
+    return c>0?static_cast<float>(av/c):std::numeric_limits<float>::quiet_NaN();
 }
 
 /** Opens a file, and checks the return value to ensure that the operation was
