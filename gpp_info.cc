@@ -3,6 +3,7 @@
 #include <cstring>
 #include <limits>
 
+#include "gp_matrix.hh"
 #include "gp_pal_defs.hh"
 #include "gp_palette.hh"
 
@@ -45,7 +46,7 @@ int main(int argc,char **argv) {
     // Read the gamma value if specified, with the same limits as colorbar
     double gamma=1.;
     if(argc==4) {
-        gamma=atof(argv[3]);
+        gamma=gp_arg_double(argv[3]);
         if(gamma<=0||gamma>1e6) {
             fputs("Gamma value is outside a typical range\n",stderr);
             return 1;

@@ -2,6 +2,7 @@
 #include "gp_palette.hh"
 #include "gp_pal_defs.hh"
 
+#include <cerrno>
 #include <climits>
 #include <cstring>
 #include <limits>
@@ -910,6 +911,37 @@ float gp_matrix::average() {
     double av=0;int c=0;
     for(float *fp=f;fp<f+mn;fp++) if(!gp_isnan(*fp)) {av+=*fp;c++;}
     return c>0?static_cast<float>(av/c):std::numeric_limits<float>::quiet_NaN();
+}
+
+/** Reads an integer command-line argument, stopping with an error unless the
+ * whole argument is an integer that fits in an int. Unlike atoi, this rejects
+ * arguments such as "400x" or "".
+ * \param[in] str the argument.
+ * \return The integer. */
+int gp_arg_int(const char *str) {
+    char *e;
+    errno=0;
+    long v=strtol(str,&e,10);
+    if(e==str||*e!='\0'||errno==ERANGE||v<INT_MIN||v>INT_MAX) {
+        fprintf(stderr,"Can't read '%s' as an integer\n",str);
+        exit(1);
+    }
+    return static_cast<int>(v);
+}
+
+/** Reads a numerical command-line argument, stopping with an error unless the
+ * whole argument is a number. Unlike atof, this rejects arguments such as
+ * "0.5x" or "".
+ * \param[in] str the argument.
+ * \return The number. */
+double gp_arg_double(const char *str) {
+    char *e;
+    double v=strtod(str,&e);
+    if(e==str||*e!='\0') {
+        fprintf(stderr,"Can't read '%s' as a number\n",str);
+        exit(1);
+    }
+    return v;
 }
 
 /** Opens a file, and checks the return value to ensure that the operation was

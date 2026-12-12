@@ -106,13 +106,16 @@ UBSan or with small test programs; items in B were found by reading it.
 - [x] **C5.** `-Wshadow`: parameters of `circle_average`, `dis` and
   `ds_row_*` shadow members. *Fixed: every file is clean with `-Wall
   -Wextra -Wshadow`.*
-- [ ] **C6.** Tool consistency: some errors go to stdout ("unrecognized
+- [x] **C6.** Tool consistency: some errors go to stdout ("unrecognized
   option" in `gpm_process`/`gpm_extrema`, "No PNG support", which also exits
   with status 0); mixed exit codes (2 vs 1); variables named `std`;
   `output_text` does not accept `-` for stdout or use `gp_safe_fopen`;
   `bitmap_field -u` is parsed with `atof`, and `-s` without `-u` is silently
   ignored; numeric arguments are read with `atoi`/`atof`, which accept
-  trailing junk (`gen_test 400x` runs with 400).
+  trailing junk (`gen_test 400x` runs with 400). *Fixed: errors go to
+  stderr with status 1; `output_text` accepts `-`; numeric arguments are read
+  with `gp_arg_int` and `gp_arg_double`, which reject anything that is not
+  entirely a number; `-s` without `-u` gives a warning.*
 - [ ] **C7.** Comments: typos ("horitzontal", "numbe", "paletter",
   "extramal", "valuesgq", "slighty"); ~~`/*` instead of `/**` on `x_transect`
   and `y_extrema`~~ (fixed with A4 and B22); stale comments (`power()` says negatives become zero;

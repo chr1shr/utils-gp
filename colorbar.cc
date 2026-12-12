@@ -3,6 +3,7 @@
 #include <cstring>
 #include <limits>
 
+#include "gp_matrix.hh"
 #include "gp_pal_defs.hh"
 #include "gp_palette.hh"
 
@@ -15,7 +16,7 @@ int main(int argc,char **argv) {
     }
 
     // Check the dimensions are sensible
-    int wid=atoi(argv[3]),hei=atoi(argv[4]);
+    int wid=gp_arg_int(argv[3]),hei=gp_arg_int(argv[4]);
     if(wid<=0||wid>16777216||hei<=0||hei>16777216) {
         fputs("Image dimensions out of bounds\n",stderr);
         return 1;
@@ -32,7 +33,7 @@ int main(int argc,char **argv) {
     // Read the gamma value if specified
     double gamma=1.;
     if(argc==7) {
-        gamma=atof(argv[6]);
+        gamma=gp_arg_double(argv[6]);
         if(gamma<=0||gamma>1e6) {
             fputs("Gamma value is outside a typical range\n",stderr);
             return 1;

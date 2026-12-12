@@ -38,7 +38,7 @@ int main(int argc,char **argv) {
     bool stagger=false,power=false,crop=false,logs=false;
     while(i+2<argc) {
         if(strcmp(argv[i],"-g")==0) {
-            power=true;gamma=atof(argv[i+1]);i+=2;
+            power=true;gamma=gp_arg_double(argv[i+1]);i+=2;
         } else if(strcmp(argv[i],"-p")==0) {
             p_ind=gp_pal_index(argv[i+1]);
             if(p_ind==-1) {
@@ -47,7 +47,7 @@ int main(int argc,char **argv) {
             }
             i+=2;
         } else if(strcmp(argv[i],"-u")==0) {
-            ups=atof(argv[i+1]);
+            ups=gp_arg_int(argv[i+1]);
             if(ups<=0||ups>32) {
                 fputs("Error in upsampling factor\n",stderr);
                 return 1;
@@ -72,8 +72,8 @@ int main(int argc,char **argv) {
                 fputs("Not enough arguments for cropping option\n",stderr);
                 return 1;
             }
-            ilo=atoi(argv[++i]);ihi=atoi(argv[++i]);
-            jlo=atoi(argv[++i]);jhi=atoi(argv[++i]);
+            ilo=gp_arg_int(argv[++i]);ihi=gp_arg_int(argv[++i]);
+            jlo=gp_arg_int(argv[++i]);jhi=gp_arg_int(argv[++i]);
             i++;
             if(ilo<0) {fprintf(stderr,"ilo mapped from %d to 0\n",ilo);ilo=0;}
             if(jlo<0) {fprintf(stderr,"jlo mapped from %d to 0\n",jlo);jlo=0;}
@@ -82,6 +82,7 @@ int main(int argc,char **argv) {
 
     // Check for the correct number of command-line arguments
     if(argc!=i+4&&argc!=i+2) syntax_message();
+    if(stagger&&ups==1) fputs("Warning: -s has no effect without -u\n",stderr);
 
     // Read in the field and apply downsampling
     gp_matrix gp(argv[i]);
@@ -107,7 +108,7 @@ int main(int argc,char **argv) {
 
     // Calculate the z scale, or use the specified values
     float zlo,zhi;
-    if(argc==i+4) zlo=atof(argv[i+2]),zhi=atof(argv[i+3]);
+    if(argc==i+4) zlo=gp_arg_double(argv[i+2]),zhi=gp_arg_double(argv[i+3]);
     else {
         gp.field_range(zlo,zhi);
         printf("%g %g\n",zlo,zhi);

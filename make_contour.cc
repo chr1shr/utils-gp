@@ -28,17 +28,17 @@ int main(int argc,char **argv) {
     } else {
         if(strcmp(argv[q+3],"r")==0) {
             if(argc!=7+q) syntax_error();
-            hc=atoi(argv[6+q]);
+            hc=gp_arg_int(argv[6+q]);
             if(hc<=0||hc>16777216) {
                 fprintf(stderr,"Value of n=%d invalid\n",hc);
                 return 1;
             }
             hm=new float[hc];
-            double a=atof(argv[4+q]),b=atof(argv[5+q]);
+            double a=gp_arg_double(argv[4+q]),b=gp_arg_double(argv[5+q]);
             for(int i=0;i<hc;i++) hm[i]=a+i*b;
         } else {
             hm=new float[hc=argc-3-q];
-            for(int i=3+q;i<argc;i++) hm[i-3-q]=atof(argv[i]);
+            for(int i=3+q;i<argc;i++) hm[i-3-q]=gp_arg_double(argv[i]);
         }
     }
 

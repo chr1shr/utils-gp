@@ -6,6 +6,8 @@
 #include <cmath>
 
 FILE* gp_safe_fopen(const char *filename,const char *mode);
+int gp_arg_int(const char *str);
+double gp_arg_double(const char *str);
 
 /** Tests whether a value is NaN. A NaN is the only value that differs from
  * itself; std::isnan is not available in C++98.
