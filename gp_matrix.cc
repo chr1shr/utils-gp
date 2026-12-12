@@ -41,8 +41,7 @@ gp_matrix::gp_matrix(const char *filename) {
     }
 
     // Set spacings
-    dx=(x[m-1]-*x)/(m-1);xsp=1/dx;
-    dy=(y[n-1]-*y)/(n-1);ysp=1/dy;
+    set_spacings();
 
     // Clear the temporary memory
     for(i=n;i>=0;i--) delete [] ft[i];
@@ -88,8 +87,9 @@ gp_matrix::gp_matrix(gp_matrix &gp,float xmin,float xmax,float ymin,float ymax) 
     for(i=ai;i<bi;i++) *(p++)=gp.x[i];
     for(p=y,j=aj;j<bj;j++) *(p++)=gp.y[j];
 
-    // Fill in the data
+    // Fill in the data, and set the grid spacings from the new coordinates
     for(p=f,j=aj;j<bj;j++) for(p2=gp.f+j*gp.m+ai,p3=p2+m;p2<p3;) *(p++)=*(p2++);
+    set_spacings();
 }
 
 /** Sets x and y coordinate arrays to uniformly cover ranges.
@@ -134,11 +134,20 @@ gp_matrix::~gp_matrix() {
     delete [] x;
 }
 
-/** Allocates the x, y, and field arrays within the class. */
+/** Allocates the x, y, and field arrays within the class. The grid spacings
+ * are set to zero, since the coordinates are not known yet. */
 void gp_matrix::allocate() {
     x=new float[m];
     y=new float[n];
     f=new float[mn=m*n];
+    dx=dy=xsp=ysp=0;
+}
+
+/** Sets the grid spacings and their reciprocals from the coordinate arrays,
+ * assuming that the coordinates are equally spaced. */
+void gp_matrix::set_spacings() {
+    dx=(x[m-1]-*x)/(m-1);xsp=1/dx;
+    dy=(y[n-1]-*y)/(n-1);ysp=1/dy;
 }
 
 /** Reads in data from a file in Gnuplot matrix binary format. If the
@@ -167,8 +176,7 @@ void gp_matrix::read(const char *filename) {
     fclose(fp);
 
     // Set spacings
-    dx=(x[m-1]-*x)/(m-1);xsp=1/dx;
-    dy=(y[n-1]-*y)/(n-1);ysp=1/dy;
+    set_spacings();
 }
 
 /** Transforms the field by taking the power of each value to a given exponent.
@@ -222,6 +230,7 @@ void gp_matrix::crop(int ilo,int ihi,int jlo,int jhi) {
     // Delete memory and update values
     delete [] f;delete [] y;delete [] x;
     m=m_;x=x_;y=y_;f=f_;
+    set_spacings();
 }
 
 /** Projects the field values to have zero mean. */

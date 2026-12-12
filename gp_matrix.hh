@@ -142,6 +142,7 @@ class gp_matrix {
         void fatal_error(const char *p,int status);
         void block_indicators(float h);
         void allocate();
+        void set_spacings();
         /** Calculates the norm of a given vector.
          * \param[in] (x,y) the vector coordinates.
          * \return The computed norm. */
