@@ -43,7 +43,7 @@ UBSan or with small test programs; items in B were found by reading it.
 - [x] **A11.** `output_bitmap_upsample` prints `zlo zhi` itself, so
   `bitmap_field -u` prints the range twice, or prints it when a range was
   given on the command line.
-- [ ] **A12.** `output_stepped` never frees its row buffer, and allocates
+- [x] **A12.** `output_stepped` never frees its row buffer, and allocates
   `max(2m+1,2n)` floats where `2m+1` are needed.
 - [ ] **A13.** Grids with one point in a direction give NaN spacings
   (`gen_test 1`), and `output_stepped` reads `x[1]` and `y[1]` out of

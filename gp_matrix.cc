@@ -270,7 +270,7 @@ void gp_matrix::output(FILE *fp) {
  * \param[in] fp the file handle to write to. */
 void gp_matrix::output_stepped(FILE *fp) {
     int i,j,dm=(m<<1)+1;
-    float v,*tmp=new float[dm<n<<1?n<<1:dm],*tp=tmp;
+    float v,*tmp=new float[dm],*tp=tmp;
 
     // Output the size and x coordinates
     *(tp++)=float(m<<1);
@@ -291,6 +291,7 @@ void gp_matrix::output_stepped(FILE *fp) {
         *tmp=0.5*(j==n-1?3*y[n-1]-y[n-2]:y[j]+y[j+1]);
         fwrite(tmp,sizeof(float),dm,fp);
     }
+    delete [] tmp;
 }
 
 /** Returns a bilinear interpolation of the field at a given location.
