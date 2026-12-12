@@ -650,20 +650,20 @@ void gp_matrix::half_downsample() {
     // rows
     float *f2=new float[mn2];
     if(n&1) {
-        ds_row_set(1,f2,f,m2);
+        ds_row(1,f2,f,m2,false);
         for(j2=1;j2<n2-1;j2++) {
             float *fp2=f2+j2*m2,*fp=f+2*j2*m;
-            ds_row_set(0.25,fp2,fp-m,m2);
-            ds_row_add(0.5,fp2,fp,m2);
-            ds_row_add(0.25,fp2,fp+m,m2);
+            ds_row(0.25,fp2,fp-m,m2,false);
+            ds_row(0.5,fp2,fp,m2,true);
+            ds_row(0.25,fp2,fp+m,m2,true);
         }
-        ds_row_set(1,f2+mn2-m2,f+mn-m,m2);
+        ds_row(1,f2+mn2-m2,f+mn-m,m2,false);
 
     // Now deal with the case where there are an even number of rows
     } else for(j2=0;j2<n2;j2++) {
         float *fp2=f2+j2*m2,*fp=f+2*j2*m;
-        ds_row_set(0.5,fp2,fp,m2);
-        ds_row_add(0.5,fp2,fp+m,m2);
+        ds_row(0.5,fp2,fp,m2,false);
+        ds_row(0.5,fp2,fp+m,m2,true);
     }
 
     // Replace the field with the downsampled values and update the grid
@@ -673,34 +673,24 @@ void gp_matrix::half_downsample() {
     dx*=2;dy*=2;xsp*=0.5;ysp*=0.5;
 }
 
-/** Sets a row in the downsampled grid.
+/** Sets or adds to a row in the downsampled grid.
  * \param[in] pre a prefactor to apply to the new field values.
  * \param[in] f2 a pointer to the new row.
- * \param[in] f a pointer to the old row.
- * \param[in] m2 the length of the new row. */
-void gp_matrix::ds_row_set(float pre,float *f2,float *f,int m2) {
-    float *fp=f;
+ * \param[in] fr a pointer to the old row.
+ * \param[in] m2 the length of the new row.
+ * \param[in] add whether to add to the new row rather than set it. */
+void gp_matrix::ds_row(float pre,float *f2,float *fr,int m2,bool add) {
+    float *fp=fr;
     if(m&1) {
-        *f2=pre*(*f);fp+=2;
-        for(int i2=1;i2<m2-1;i2++,fp+=2)
-            f2[i2]=pre*(0.25*(fp[-1]+fp[1])+0.5*(*fp));
-        f2[m2-1]=pre*f[m-1];
-    } else for(int i2=0;i2<m2;i2++,fp+=2) f2[i2]=0.5*pre*(*fp+fp[1]);
-}
 
-/** Adds to a row in the downsampled grid.
- * \param[in] pre a prefactor to apply to the new field values.
- * \param[in] f2 a pointer to the new row.
- * \param[in] f a pointer to the old row.
- * \param[in] m2 the length of the new row. */
-void gp_matrix::ds_row_add(float pre,float *f2,float *f,int m2) {
-    float *fp=f;
-    if(m&1) {
-        *f2+=pre*(*f);fp+=2;
+        // With an odd number of columns, the end values are kept and the
+        // others are smoothed. A single column is only an end value, and must
+        // not be added twice.
+        ds_put(*f2,pre*(*fr),add);fp+=2;
         for(int i2=1;i2<m2-1;i2++,fp+=2)
-            f2[i2]+=pre*(0.25*(fp[-1]+fp[1])+0.5*(*fp));
-        f2[m2-1]+=pre*f[m-1];
-    } else for(int i2=0;i2<m2;i2++,fp+=2) f2[i2]+=0.5*pre*(*fp+fp[1]);
+            ds_put(f2[i2],pre*(0.25*(fp[-1]+fp[1])+0.5*(*fp)),add);
+        if(m2>1) ds_put(f2[m2-1],pre*fr[m-1],add);
+    } else for(int i2=0;i2<m2;i2++,fp+=2) ds_put(f2[i2],0.5*pre*(*fp+fp[1]),add);
 }
 
 /** Cuts a coordinate range in half due to downsampling the field values.

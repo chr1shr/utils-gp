@@ -185,8 +185,14 @@ class gp_matrix {
             else trace_path(i,j,vert,fp,h,*phi);
         }
         void contours(float *hm,int hc,gp_matrix *phi,FILE *fp);
-        void ds_row_set(float pre,float *f2,float *f,int m2);
-        void ds_row_add(float pre,float *f2,float *f,int m2);
+        void ds_row(float pre,float *f2,float *fr,int m2,bool add);
+        /** Sets or adds to one value in the downsampled grid.
+         * \param[in,out] d the value to change.
+         * \param[in] v the value to set or add.
+         * \param[in] add whether to add rather than set. */
+        inline void ds_put(float &d,double v,bool add) {
+            if(add) d+=v;else d=v;
+        }
         void ds_halve_range(float *&z,int d,int d2);
         float xsep(int i,int j,float h);
         float ysep(int i,int j,float h);
