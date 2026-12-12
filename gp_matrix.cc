@@ -200,7 +200,8 @@ void gp_matrix::power(float gamma) {
  * with a long tail, such as a density: it gives the same weight to a halving
  * as to a doubling, and stops a narrow peak taking most of the colour range.
  * Values that are not positive have no logarithm, so they are counted and
- * reported rather than quietly turned into infinities. */
+ * reported rather than quietly turned into infinities. NaN values are left as
+ * they are, since they mark cells that have been cleaned away. */
 void gp_matrix::logarithm() {
     int bad=0;
     float lo=0;
@@ -212,7 +213,7 @@ void gp_matrix::logarithm() {
     }
     for(float *fp=f,*fe=f+mn;fp<fe;fp++) {
         if(*fp>0) *fp=log(*fp);
-        else {bad++;*fp=log(lo);}
+        else if(!gp_isnan(*fp)) {bad++;*fp=log(lo);}
     }
     if(bad>0) fprintf(stderr,"bitmap_field: %d of %d values were not "
                       "positive and have been set to the smallest positive "
@@ -849,12 +850,18 @@ void gp_matrix::output_bitmap_upsample(const char* filename,int ups,bool stagger
 #endif
 }
 
-/** Calculates the extramal values of the field.
- * \param[out] zlo the minimum field value.
- * \param[out] zhi the maximum field value. */
+/** Calculates the extremal values of the field, ignoring NaN values, which
+ * mark cells that have been cleaned away.
+ * \param[out] zlo the minimum field value, or NaN if every value is NaN.
+ * \param[out] zhi the maximum field value, or NaN if every value is NaN. */
 void gp_matrix::field_range(float &zlo,float &zhi) {
-    zlo=*f;zhi=*f;
-    for(float *fp=f+1;fp<f+mn;fp++) {
+    float *fp=f,*fe=f+mn;
+    while(fp<fe&&gp_isnan(*fp)) fp++;
+    if(fp==fe) {zlo=zhi=std::numeric_limits<float>::quiet_NaN();return;}
+
+    // Later NaN values fail both comparisons, so they are skipped
+    zlo=zhi=*fp;
+    for(fp++;fp<fe;fp++) {
         if(*fp<zlo) zlo=*fp;
         if(*fp>zhi) zhi=*fp;
     }
@@ -881,12 +888,12 @@ float gp_matrix::lp_norm(double p) {
     return static_cast<float>(pow(lp/mn,1./p));
 }
 
-/** Calculates the mean value of the field.
- * \return The mean value. */
+/** Calculates the mean value of the field, ignoring NaN values.
+ * \return The mean value, or NaN if every value is NaN. */
 float gp_matrix::average() {
-    float av=*f;
-    for(float *fp=f+1;fp<f+mn;fp++) av+=*fp;
-    return av/mn;
+    float av=0;int c=0;
+    for(float *fp=f;fp<f+mn;fp++) if(!gp_isnan(*fp)) {av+=*fp;c++;}
+    return c>0?av/c:std::numeric_limits<float>::quiet_NaN();
 }
 
 /** Opens a file, and checks the return value to ensure that the operation was

@@ -48,7 +48,7 @@ int main(int argc,char **argv) {
         // exactly match the main field dimensions, then just count each point
         // based on the corresponding phi value
         if(fld.m==phi.m&&fld.n==phi.n) {
-            for(i=0;i<fld.mn;i++) if(reverse?phi.f[i]>0:phi.f[i]<0) {
+            for(i=0;i<fld.mn;i++) if((reverse?phi.f[i]>0:phi.f[i]<0)&&!gp_isnan(fld.f[i])) {
                 if(start) {
                     vmin=vmax=fld.f[i];start=false;
                 } else {
@@ -66,7 +66,7 @@ int main(int argc,char **argv) {
             float ph;
             for(ij=j=0;j<fld.n;j++) for(i=0;i<fld.m;i++,ij++) {
                 ph=phi.field_lp_int(i-0.5,j-0.5);
-                if(reverse?ph>0:ph<0) {
+                if((reverse?ph>0:ph<0)&&!gp_isnan(fld.f[ij])) {
                     if(start) {
                         vmin=vmax=fld.f[ij];start=false;
                     } else {
@@ -88,10 +88,13 @@ int main(int argc,char **argv) {
             return 1;
         }
     } else {
-        vmin=vmax=fld.f[0];
-        for(float *fp=fld.f+1,*fe=fld.f+fld.mn;fp<fe;fp++) {
-            if(*fp<vmin) {vmin=*fp;}
-            else if(*fp>vmax) vmax=*fp;
+
+        // Find the extrema, which skips NaN values. If every value is NaN,
+        // then there are no valid grid points.
+        fld.field_range(vmin,vmax);
+        if(gp_isnan(vmin)) {
+            fputs("No valid gridpoints found\n",stderr);
+            return 1;
         }
     }
 

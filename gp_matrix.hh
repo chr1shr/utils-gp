@@ -7,6 +7,12 @@
 
 FILE* gp_safe_fopen(const char *filename,const char *mode);
 
+/** Tests whether a value is NaN. A NaN is the only value that differs from
+ * itself; std::isnan is not available in C++98.
+ * \param[in] v the value to test.
+ * \return Whether the value is NaN. */
+inline bool gp_isnan(float v) {return v!=v;}
+
 class gp_matrix {
     public:
         /** The horizontal size of the grid. */

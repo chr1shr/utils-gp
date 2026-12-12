@@ -39,7 +39,8 @@ UBSan or with small test programs; items in B were found by reading it.
 - [ ] **A10.** NaN values, which `gpm_process -n` writes on purpose, make
   `field_range` and the tools report `nan`, and are passed to the palette as
   NaN (undefined behavior). *Decision: draw NaN in a separate color, black
-  by default, with an option to override it.*
+  by default, with an option to override it.* *Partly fixed:
+  `field_range`, `average`, `gpm_extrema` and `logarithm` skip NaN values.*
 - [x] **A11.** `output_bitmap_upsample` prints `zlo zhi` itself, so
   `bitmap_field -u` prints the range twice, or prints it when a range was
   given on the command line.
