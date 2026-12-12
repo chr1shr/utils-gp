@@ -5,8 +5,11 @@
 #include "gp_matrix.hh"
 
 void syntax_error() {
-    fputs("Usage: ./make_contour [-p <phi>] <in_file> <out_file> {<height> <height> ...}\n"
-          "       ./make_contour [-p <phi>] <in_file> <out_file> r <start> <incr> <n>\n",stderr);
+    fputs("Usage: ./make_contour [-b] [-p <phi>] <in_file> <out_file> {<height> <height> ...}\n"
+          "       ./make_contour [-b] [-p <phi>] <in_file> <out_file> r <start> <incr> <n>\n\n"
+          "-b writes binary output: (x,y) pairs of 32-bit floats, with a NaN pair\n"
+          "ending each segment. Plot it in Gnuplot with\n"
+          "  plot 'file' binary format='%float32%float32' using 1:2 with lines\n",stderr);
     exit(1);
 }
 
@@ -14,6 +17,14 @@ int main(int argc,char **argv) {
 
     // Check for the correct number of command line arguments
     if(argc<3) syntax_error();
+
+    // Check for binary output. Shifting the arguments past the option keeps
+    // the rest of the parsing unchanged.
+    bool bin=false;
+    if(strcmp(argv[1],"-b")==0) {
+        bin=true;argc--;argv++;
+        if(argc<3) syntax_error();
+    }
 
     // Check if a level set file is given
     int q;
@@ -43,8 +54,9 @@ int main(int argc,char **argv) {
 
     // Open input file, output contours, and delete temporary memory
     gp_matrix gp(argv[q+1]);
+    gp.bin_contours=bin;
     bool to_stdout=strcmp(argv[q+2],"-")==0;
-    FILE *fp=to_stdout?stdout:gp_safe_fopen(argv[q+2],"w");
+    FILE *fp=to_stdout?stdout:gp_safe_fopen(argv[q+2],bin?"wb":"w");
     if(q==2) {
         gp_matrix phi(argv[2]);
         gp.output_contours(hm,hc,phi,fp);

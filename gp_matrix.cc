@@ -11,7 +11,7 @@
 /** Initializes a gp_matrix class from a file in Gnuplot matrix binary format,
  * setting up the memory to match the file geometry.
  * \param[in] filename the file name to read. */
-gp_matrix::gp_matrix(const char *filename) : nan_col(0), png_level(-1), s(NULL) {
+gp_matrix::gp_matrix(const char *filename) : nan_col(0), png_level(-1), bin_contours(false), s(NULL) {
     FILE *fp=gp_safe_fopen(filename,"rb");
 
     // Read in the grid size, which must be a whole number from 1 to 2^24,
@@ -73,7 +73,7 @@ gp_matrix::gp_matrix(const gp_matrix &gp) : s(NULL) {
     memcpy(y,gp.y,n*sizeof(float));
     memcpy(f,gp.f,mn*sizeof(float));
     dx=gp.dx;dy=gp.dy;xsp=gp.xsp;ysp=gp.ysp;
-    nan_col=gp.nan_col;png_level=gp.png_level;
+    nan_col=gp.nan_col;png_level=gp.png_level;bin_contours=gp.bin_contours;
 }
 
 /** Initializes a gp_matrix class as a cropped part of another gp_matrix.
@@ -167,7 +167,7 @@ void gp_matrix::allocate() {
     y=new float[n];
     f=new float[mn=m*n];
     dx=dy=xsp=ysp=0;
-    nan_col=0;png_level=-1;
+    nan_col=0;png_level=-1;bin_contours=false;
 }
 
 /** Sets the grid spacings and their reciprocals from the coordinate arrays,
@@ -514,7 +514,7 @@ void gp_matrix::trace_path(int i,int j,bool vert,FILE *fp,float h) {
 
     // Trace over the contour and output the positions to a file
     do print_pos(fp,i,j,vert,h);while(move(i,j,vert,back,true));
-    fputs("\n\n",fp);
+    end_segment(fp);
 }
 
 /** Traces out a single contour as a contiguous path.
@@ -560,8 +560,8 @@ void gp_matrix::trace_path(int i,int j,bool vert,FILE *fp,float h,gp_matrix &phi
             double x2,y2,x3,y3,z=pp/(pp-p),fz=1-z;
             pos(x2,y2,ii,jj,vvert,h);
             pos(x3,y3,i,j,vert,h);
-            fprintf(fp,"%g %g\n",x2*fz+x3*z,y2*fz+y3*z);
-            if(pp<0) fputs("\n\n",fp);
+            put_point(fp,x2*fz+x3*z,y2*fz+y3*z);
+            if(pp<0) end_segment(fp);
         }
 
         // If the point is inside the level set, then print it
@@ -570,7 +570,7 @@ void gp_matrix::trace_path(int i,int j,bool vert,FILE *fp,float h,gp_matrix &phi
     }
 
     // If a contour was being printed, then add a newline to finish it
-    if(p<0) fputs("\n\n",fp);
+    if(p<0) end_segment(fp);
 }
 
 /** Outputs the contours of the field, tracing out each contour as a contiguous

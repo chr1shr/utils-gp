@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cmath>
+#include <limits>
 
 FILE* gp_safe_fopen(const char *filename,const char *mode);
 void gp_safe_fclose(FILE *fp);
@@ -50,6 +51,10 @@ class gp_matrix {
         /** The zlib compression level for PNG output, from 0 (none, fastest)
          * to 9 (smallest, slowest), or -1 for libpng's default, which is 6. */
         int png_level;
+        /** Whether contours are written in binary rather than as text: each
+         * point is a pair of 32-bit floats (x,y), and each segment ends with
+         * a pair of NaNs, at which Gnuplot breaks the line. */
+        bool bin_contours;
         explicit gp_matrix(const char* filename);
         gp_matrix(int m_,int n_);
         gp_matrix(const gp_matrix &gp);
@@ -99,7 +104,7 @@ class gp_matrix {
          * \param[in] hc the number of elements in the array.
          * \param[in] filename the name of the file to write to. */
         inline void output_contours(float *hm,int hc,const char *filename) {
-            FILE *fp=gp_safe_fopen(filename,"w");
+            FILE *fp=gp_safe_fopen(filename,bin_contours?"wb":"w");
             output_contours(hm,hc,fp);
             gp_safe_fclose(fp);
         }
@@ -119,7 +124,7 @@ class gp_matrix {
          * \param[in] phi a level set function in a gp_matrix class.
          * \param[in] filename the name of the file to write to. */
         inline void output_contours(float *hm,int hc,gp_matrix &phi,const char *filename) {
-            FILE *fp=gp_safe_fopen(filename,"w");
+            FILE *fp=gp_safe_fopen(filename,bin_contours?"wb":"w");
             output_contours(hm,hc,phi,fp);
             gp_safe_fclose(fp);
         }
@@ -252,7 +257,26 @@ class gp_matrix {
         inline void print_pos(FILE *fp,int i,int j,bool vert,float h) {
             double xx,yy;
             pos(xx,yy,i,j,vert,h);
-            fprintf(fp,"%g %g\n",xx,yy);
+            put_point(fp,xx,yy);
+        }
+        /** Writes a point of a contour, as text or binary according to
+         * bin_contours.
+         * \param[in] fp the file handle to write to.
+         * \param[in] (xx,yy) the coordinates of the point. */
+        inline void put_point(FILE *fp,double xx,double yy) {
+            if(bin_contours) {
+                float q[2];*q=static_cast<float>(xx);q[1]=static_cast<float>(yy);
+                fwrite(q,sizeof(float),2,fp);
+            } else fprintf(fp,"%g %g\n",xx,yy);
+        }
+        /** Ends a segment of a contour: two blank lines in text, or a pair
+         * of NaNs in binary.
+         * \param[in] fp the file handle to write to. */
+        inline void end_segment(FILE *fp) {
+            if(bin_contours) {
+                float q[2];*q=q[1]=std::numeric_limits<float>::quiet_NaN();
+                fwrite(q,sizeof(float),2,fp);
+            } else fputs("\n\n",fp);
         }
 };
 
