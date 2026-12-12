@@ -72,7 +72,11 @@ the same form.
   `phi`), `output_bitmap`, `output_bitmap_upsample`.
 - Errors go through `fatal_error`/`gp_safe_fopen`, which print a message to
   stderr and `exit()`. There are no exceptions. Tools read numeric arguments
-  with `gp_arg_int`/`gp_arg_double`, not `atoi`/`atof`.
+  with `gp_arg_int`/`gp_arg_double`, not `atoi`/`atof`. Output files, and
+  stdout when it is the output, are finished with `gp_safe_fclose`, which
+  exits with status 1 if any write failed.
+- Use `gp_isfinite`/`gp_isinf` alongside `gp_isnan`. `field_range(zlo,zhi,
+  true)` leaves out infinite values, as needed for a color range.
 
 ### Style
 Compact C-style C++: `FILE*`/stdio rather than iostreams, raw
