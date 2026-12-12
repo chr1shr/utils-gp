@@ -8,7 +8,7 @@
 #include <png.h>
 
 void gp_matrix_png_abort(const char* err_msg);
-void gp_matrix_png_write(int m_,int n_,png_bytep *rowp,const char *filename);
+void gp_matrix_png_write(int m_,int n_,png_bytep *rowp,const char *filename,int level=-1);
 
 #endif
 
@@ -28,8 +28,8 @@ class gp_palette {
             : equal(equal_), n(n_), c(c_), sname(sname_), lname(lname_) {}
         void output_gnuplot(FILE *fp,double gamma=1);
         void output_text(FILE *fp,double gamma=1);
-        void colorbar_horizontal(const char* filename,int wid,int hei,double gamma);
-        void colorbar_vertical(const char* filename,int wid,int hei,double gamma);
+        void colorbar_horizontal(const char* filename,int wid,int hei,double gamma,int level=-1);
+        void colorbar_vertical(const char* filename,int wid,int hei,double gamma,int level=-1);
         inline bool match_short(const char* str) {
             return strcmp(str,sname)==0;
         }

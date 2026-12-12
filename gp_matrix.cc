@@ -11,7 +11,7 @@
 /** Initializes a gp_matrix class from a file in Gnuplot matrix binary format,
  * setting up the memory to match the file geometry.
  * \param[in] filename the file name to read. */
-gp_matrix::gp_matrix(const char *filename) : nan_col(0), s(NULL) {
+gp_matrix::gp_matrix(const char *filename) : nan_col(0), png_level(-1), s(NULL) {
     FILE *fp=gp_safe_fopen(filename,"rb");
 
     // Read in the grid size, which must be a whole number from 1 to 2^24,
@@ -73,7 +73,7 @@ gp_matrix::gp_matrix(const gp_matrix &gp) : s(NULL) {
     memcpy(y,gp.y,n*sizeof(float));
     memcpy(f,gp.f,mn*sizeof(float));
     dx=gp.dx;dy=gp.dy;xsp=gp.xsp;ysp=gp.ysp;
-    nan_col=gp.nan_col;
+    nan_col=gp.nan_col;png_level=gp.png_level;
 }
 
 /** Initializes a gp_matrix class as a cropped part of another gp_matrix.
@@ -167,7 +167,7 @@ void gp_matrix::allocate() {
     y=new float[n];
     f=new float[mn=m*n];
     dx=dy=xsp=ysp=0;
-    nan_col=0;
+    nan_col=0;png_level=-1;
 }
 
 /** Sets the grid spacings and their reciprocals from the coordinate arrays,
@@ -777,7 +777,7 @@ void gp_matrix::output_bitmap(const char* filename,float zlo,float zhi,int p_ind
     }
 
     // Output the file
-    gp_matrix_png_write(m,n,rowp,filename);
+    gp_matrix_png_write(m,n,rowp,filename,png_level);
 
     // Free dynamically allocated memory
     for(j=0;j<n;j++) delete [] rowp[j];
@@ -837,7 +837,7 @@ void gp_matrix::output_bitmap_upsample(const char* filename,int ups,bool stagger
     }
 
     // Output the file
-    gp_matrix_png_write(sm,sn,rowp,filename);
+    gp_matrix_png_write(sm,sn,rowp,filename,png_level);
 
     // Free dynamically allocated memory
     for(j=sta;j<sn;j+=ups) delete [] rowp[j<0?0:j];

@@ -7,9 +7,21 @@
 
 int main(int argc,char **argv) {
 
+    // Read the PNG compression level if given, and then shift the arguments
+    // past it
+    int level=-1;
+    if(argc>2&&strcmp(argv[1],"-z")==0) {
+        level=gp_arg_int(argv[2]);
+        if(level<0||level>9) {
+            fputs("PNG compression level should be from 0 to 9\n",stderr);
+            return 1;
+        }
+        argc-=2;argv+=2;
+    }
+
     // Check for the correct number of command-line arguments
     if(argc<6||argc>7) {
-        fputs("Usage: ./colorbar {h|v} <palette> <width> <height> <output_png> [gamma]\n",stderr);
+        fputs("Usage: ./colorbar [-z <level>] {h|v} <palette> <width> <height> <output_png> [gamma]\n",stderr);
         return 1;
     }
 
@@ -39,8 +51,8 @@ int main(int argc,char **argv) {
     }
 
     // Create and output the color bar
-    if(strcmp(argv[1],"h")==0) gp_pals[p_ind].colorbar_horizontal(argv[5],wid,hei,gamma);
-    else if(strcmp(argv[1],"v")==0) gp_pals[p_ind].colorbar_vertical(argv[5],wid,hei,gamma);
+    if(strcmp(argv[1],"h")==0) gp_pals[p_ind].colorbar_horizontal(argv[5],wid,hei,gamma,level);
+    else if(strcmp(argv[1],"v")==0) gp_pals[p_ind].colorbar_vertical(argv[5],wid,hei,gamma,level);
     else {
         fputs("Mode should be either 'h' (horizontal) or 'v' (vertical)\n",stderr);
         return 1;

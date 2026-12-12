@@ -7,10 +7,12 @@
 
 void syntax_message() {
     fputs("Usage: ./bitmap_field [-g <gamma>] [-h] [-l] [-s] [-p <palette>]\n"
-          "                      [-u <upsample>] [-n <RRGGBB>]\n"
+          "                      [-u <upsample>] [-n <RRGGBB>] [-z <level>]\n"
           "                      [-c <ilo> <ihi> <jlo> <jhi>]\n"
           "                      <field> <output_png> [<zlo> <zhi>]\n"
-          "NaN values are drawn black, or in the hex color given with -n.\n",stderr);
+          "NaN values are drawn black, or in the hex color given with -n.\n"
+          "-z sets the PNG compression level, from 0 (fastest) to 9 (smallest);\n"
+          "the default is 6.\n",stderr);
     exit(1);
 }
 
@@ -32,7 +34,7 @@ int main(int argc,char **argv) {
     if(argc<3) syntax_message();
 
     // Process the command-line options
-    float gamma=1.;int ups=1,i=1,p_ind=0,ilo=0,ihi=0,jlo=0,jhi=0,h=0;
+    float gamma=1.;int ups=1,i=1,p_ind=0,ilo=0,ihi=0,jlo=0,jhi=0,h=0,level=-1;
     unsigned int nan_col=0;
     bool stagger=false,power=false,crop=false,logs=false;
     while(i+2<argc) {
@@ -49,6 +51,13 @@ int main(int argc,char **argv) {
             ups=gp_arg_int(argv[i+1]);
             if(ups<=0||ups>32) {
                 fputs("Error in upsampling factor\n",stderr);
+                return 1;
+            }
+            i+=2;
+        } else if(strcmp(argv[i],"-z")==0) {
+            level=gp_arg_int(argv[i+1]);
+            if(level<0||level>9) {
+                fputs("PNG compression level should be from 0 to 9\n",stderr);
                 return 1;
             }
             i+=2;
@@ -85,7 +94,7 @@ int main(int argc,char **argv) {
 
     // Read in the field and apply downsampling
     gp_matrix gp(argv[i]);
-    gp.nan_col=nan_col;
+    gp.nan_col=nan_col;gp.png_level=level;
     while(h>0) {gp.half_downsample();h--;}
 
     // Apply cropping and the power transform if needed

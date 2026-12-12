@@ -69,7 +69,9 @@ the same form.
   `set_coordinate_ranges`.
 - Output: `output` (binary matrix; writes to stdout by default),
   `output_stepped`, `output_contours` (optionally clipped by a level set
-  `phi`), `output_bitmap`, `output_bitmap_upsample`.
+  `phi`), `output_bitmap`, `output_bitmap_upsample`. Bitmaps use the
+  public members `nan_col` (color for NaN) and `png_level` (zlib level, or
+  -1 for libpng's default).
 - Errors go through `fatal_error`/`gp_safe_fopen`, which print a message to
   stderr and `exit()`. There are no exceptions. Tools read numeric arguments
   with `gp_arg_int`/`gp_arg_double`, not `atoi`/`atof`. Output files, and
@@ -140,7 +142,7 @@ the zero contour. `-p` removes the parts of each contour where `phi>0`.
 ### bitmap_field: render a field to PNG
 ```
 ./bitmap_field [-p <palette>] [-g <gamma>] [-l] [-h] [-u <ups>] [-s]
-               [-n <RRGGBB>] [-c <ilo> <ihi> <jlo> <jhi>]
+               [-n <RRGGBB>] [-z <level>] [-c <ilo> <ihi> <jlo> <jhi>]
                <field> <output_png> [<zlo> <zhi>]
 ```
 One pixel per grid point by default. Without `zlo zhi` the color range is
@@ -157,13 +159,16 @@ colors at its ends; the range itself must be finite.
 - `-u`: upsample by an integer factor from 1 to 32, with bilinear
   interpolation.
 - `-s`: staggered upsampling.
+- `-z`: PNG compression level from 0 to 9 (default 6). Compression is most
+  of the run time: `-z 1` is about four times faster, for files about 50%
+  larger.
 - `-c`: crop by grid index (lower bound inclusive, upper exclusive).
 
 Processing order: downsample, then crop, then gamma, then render.
 
 ### colorbar: PNG color bar for a palette
 ```
-./colorbar {h|v} <palette> <width> <height> <output_png> [gamma]
+./colorbar [-z <level>] {h|v} <palette> <width> <height> <output_png> [gamma]
 ```
 
 ### gpp_info: palette information

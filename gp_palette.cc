@@ -17,8 +17,11 @@ void gp_matrix_png_abort(const char* err_msg) {
 /** Writes a PNG image using the libpng library.
  * \param[in] (m_,n_) the dimensions of the image.
  * \param[in] rowp a pointer to the PNG bitmap information.
- * \param[in] filename the output file name. */
-void gp_matrix_png_write(int m_,int n_,png_bytep *rowp,const char *filename) {
+ * \param[in] filename the output file name.
+ * \param[in] level the zlib compression level, from 0 (none, fastest) to 9
+ *                  (smallest, slowest), or -1 for the library's default,
+ *                  which is 6. */
+void gp_matrix_png_write(int m_,int n_,png_bytep *rowp,const char *filename,int level) {
     FILE *fp=fopen(filename,"wb");
     if(fp==NULL) gp_matrix_png_abort("can't open output file");
 
@@ -30,6 +33,7 @@ void gp_matrix_png_write(int m_,int n_,png_bytep *rowp,const char *filename) {
 
     if(setjmp(png_jmpbuf(p))) gp_matrix_png_abort("setjmp error");
     png_init_io(p,fp);
+    if(level>=0) png_set_compression_level(p,level);
     png_set_IHDR(p,info,m_,n_,8,PNG_COLOR_TYPE_RGB,PNG_INTERLACE_NONE,
                  PNG_COMPRESSION_TYPE_DEFAULT,PNG_FILTER_TYPE_DEFAULT);
 
@@ -118,8 +122,9 @@ void gp_palette::output_text(FILE *fp,double gamma) {
 /** Outputs a PNG color bar key of the palette used in the bitmap image output.
  * \param[in] filename the name of the file to write to.
  * \param[in] (wid,hei) the dimensions of the image.
- * \param[in] gamma the gamma value to apply to the color bar. */
-void gp_palette::colorbar_horizontal(const char* filename,int wid,int hei,double gamma) {
+ * \param[in] gamma the gamma value to apply to the color bar.
+ * \param[in] level the PNG compression level, as for gp_matrix_png_write. */
+void gp_palette::colorbar_horizontal(const char* filename,int wid,int hei,double gamma,int level) {
 #ifdef HAS_PNG
 
     // Create PNG bitmap array image. Since all rows are the same, set all the
@@ -133,7 +138,7 @@ void gp_palette::colorbar_horizontal(const char* filename,int wid,int hei,double
     for(int i=0;i<wid;i++) col(pow((0.5+i)*iwid,gamma),rp);
 
     // Output the PNG image and free memory
-    gp_matrix_png_write(wid,hei,rowp,filename);
+    gp_matrix_png_write(wid,hei,rowp,filename,level);
     delete [] *rowp;
     delete [] rowp;
 #else
@@ -148,8 +153,9 @@ void gp_palette::colorbar_horizontal(const char* filename,int wid,int hei,double
 /** Outputs a PNG color bar key of the palette used in the bitmap image output.
  * \param[in] filename the name of the file to write to.
  * \param[in] (wid,hei) the dimensions of the image.
- * \param[in] gamma the gamma value to apply to the color bar. */
-void gp_palette::colorbar_vertical(const char* filename,int wid,int hei,double gamma) {
+ * \param[in] gamma the gamma value to apply to the color bar.
+ * \param[in] level the PNG compression level, as for gp_matrix_png_write. */
+void gp_palette::colorbar_vertical(const char* filename,int wid,int hei,double gamma,int level) {
 #ifdef HAS_PNG
 
     // Create PNG bitmap array image. Since all rows are the same, set all the
@@ -169,7 +175,7 @@ void gp_palette::colorbar_vertical(const char* filename,int wid,int hei,double g
     }
 
     // Output the PNG image and free memory
-    gp_matrix_png_write(wid,hei,rowp,filename);
+    gp_matrix_png_write(wid,hei,rowp,filename,level);
     for(int j=0;j<hei;j++) delete [] rowp[j];
     delete [] rowp;
 #else

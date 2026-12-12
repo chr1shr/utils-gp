@@ -47,6 +47,9 @@ class gp_matrix {
         /** The color used for NaN values in bitmaps, as 0xRRGGBB. It is black
          * by default. */
         unsigned int nan_col;
+        /** The zlib compression level for PNG output, from 0 (none, fastest)
+         * to 9 (smallest, slowest), or -1 for libpng's default, which is 6. */
+        int png_level;
         explicit gp_matrix(const char* filename);
         gp_matrix(int m_,int n_);
         gp_matrix(const gp_matrix &gp);

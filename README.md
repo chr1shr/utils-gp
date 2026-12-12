@@ -160,6 +160,11 @@ which suits positive fields with a long tail. A range given on the command
 line is in the transformed units. Run **bitmap_field** without arguments to
 see all of its options.
 
+Most of the time to make a large bitmap is spent compressing the PNG. When
+rendering many frames, `-z 1` is about four times faster than the default
+compression level of 6, for files about 50% larger. The option takes levels
+from 0 (no compression) to 9, and **colorbar** accepts it too.
+
 In addition the waves test field can be clipped by the superellipse field
 using the command
 ```Shell
