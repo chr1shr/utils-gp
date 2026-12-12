@@ -83,10 +83,11 @@ UBSan or with small test programs; items in B were found by reading it.
 
 ## C. Cleanup
 
-- [ ] **C1.** `pal_parse.pl`: passes the long name as `sname` and the short
+- [x] **C1.** `pal_parse.pl`: passes the long name as `sname` and the short
   name as `lname` (`gp_list_palettes` swaps them back); ~~dead `die "$@"`~~
   (removed with B16); no `use strict`. ~~No validation of positions, RGB range, at least two
-  stops, or unique names~~ (done with B16).
+  stops, or unique names~~ (done with B16). *Fixed: rewritten with `use
+  strict` and `use warnings`; the names go to the right arguments.*
 - [ ] **C2.** Dead code: `gp_matrix_bitmap_colorbar` is declared but never
   defined; `gpm_test.cc` is not built or cleaned (delete it, or make it a
   `make test` smoke target); the first `args=` in `gpbbox.py`.

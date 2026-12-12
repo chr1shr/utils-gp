@@ -50,23 +50,23 @@ const float gp_pal_cols[541]={
 };
 
 gp_palette gp_pals[17]={
-    gp_palette(true,7,gp_pal_cols+0,"psychedelic","psy"),
-    gp_palette(true,2,gp_pal_cols+21,"greyscale","gsc"),
-    gp_palette(true,7,gp_pal_cols+27,"pm3d_variant","p3v"),
-    gp_palette(true,4,gp_pal_cols+48,"pastels","pas"),
-    gp_palette(true,3,gp_pal_cols+60,"red_white_blue","rwb"),
-    gp_palette(false,8,gp_pal_cols+69,"purple_and_gray","pag"),
-    gp_palette(true,9,gp_pal_cols+101,"green_and_blue","gab"),
-    gp_palette(false,7,gp_pal_cols+128,"lilac","lil"),
-    gp_palette(true,5,gp_pal_cols+156,"orange","ora"),
-    gp_palette(false,8,gp_pal_cols+171,"purple_and_white","paw"),
-    gp_palette(true,7,gp_pal_cols+203,"orange_and_cyan","oac"),
-    gp_palette(true,7,gp_pal_cols+224,"blue_yellow_purple","byp"),
-    gp_palette(false,7,gp_pal_cols+245,"heat","hea"),
-    gp_palette(false,20,gp_pal_cols+273,"p_uni_blue_white_red","pbr"),
-    gp_palette(false,20,gp_pal_cols+353,"p_uni_green_white_violet","pgv"),
-    gp_palette(false,20,gp_pal_cols+433,"p_uni_c17","c17"),
-    gp_palette(false,7,gp_pal_cols+513,"collagen","col")
+    gp_palette(true,7,gp_pal_cols+0,"psy","psychedelic"),
+    gp_palette(true,2,gp_pal_cols+21,"gsc","greyscale"),
+    gp_palette(true,7,gp_pal_cols+27,"p3v","pm3d_variant"),
+    gp_palette(true,4,gp_pal_cols+48,"pas","pastels"),
+    gp_palette(true,3,gp_pal_cols+60,"rwb","red_white_blue"),
+    gp_palette(false,8,gp_pal_cols+69,"pag","purple_and_gray"),
+    gp_palette(true,9,gp_pal_cols+101,"gab","green_and_blue"),
+    gp_palette(false,7,gp_pal_cols+128,"lil","lilac"),
+    gp_palette(true,5,gp_pal_cols+156,"ora","orange"),
+    gp_palette(false,8,gp_pal_cols+171,"paw","purple_and_white"),
+    gp_palette(true,7,gp_pal_cols+203,"oac","orange_and_cyan"),
+    gp_palette(true,7,gp_pal_cols+224,"byp","blue_yellow_purple"),
+    gp_palette(false,7,gp_pal_cols+245,"hea","heat"),
+    gp_palette(false,20,gp_pal_cols+273,"pbr","p_uni_blue_white_red"),
+    gp_palette(false,20,gp_pal_cols+353,"pgv","p_uni_green_white_violet"),
+    gp_palette(false,20,gp_pal_cols+433,"c17","p_uni_c17"),
+    gp_palette(false,7,gp_pal_cols+513,"col","collagen")
 };
 
 /** Finds the index of the palette matching a given string.
@@ -84,5 +84,5 @@ int gp_pal_index(const char *str) {
  * \param[in] fp the file handle to write to. */
 void gp_list_palettes(FILE *fp) {
     for(int i=0;i<17;i++)
-        fprintf(fp,"%d: %s [%s]\n",i,gp_pals[i].sname,gp_pals[i].lname);
+        fprintf(fp,"%d: %s [%s]\n",i,gp_pals[i].lname,gp_pals[i].sname);
 }

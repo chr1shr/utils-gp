@@ -1,4 +1,8 @@
 #!/usr/bin/perl
+# Generates gp_pal_defs.hh and gp_pal_defs.cc from the palette definitions in
+# palettes.txt. See CLAUDE.md for the format of that file.
+use strict;
+use warnings;
 
 # Checks a palette once all of its colors have been read. It needs at least
 # two colors, each component must be a number from 0 to 255, and explicit
@@ -32,62 +36,50 @@ sub check_palette {
         if abs($first)>1e-9||abs($prev-1)>1e-9;
 }
 
-open A,"palettes.txt" or die "Can't open palettes file\n";
-
-$p=0;
-@c=();
-while(<A>) {
+# Palette data: the color values of all palettes in order, and for each
+# palette its long and short names, whether its colors are equally spaced,
+# its number of colors, and the offset of its first color in @c
+my (@c,@lname,@sname,@equal,@ncol,@offset,%seen);
+my $l=0;
+open my $in,'<','palettes.txt' or die "Can't open palettes file\n";
+while(<$in>) {
     $l++;
 
     # Skip any blank lines
     next if /^[ \t]*\n$/;
 
-    # Search for a palette header line
-    if(/# (.*) \[(...)\]/) {
+    # Search for a palette header line, checking that neither name has been
+    # used before
+    die "Can't parse header on line $l\n" unless /# (.*) \[(...)\]/;
+    my ($ln,$sn)=($1,$2);
+    die "Palette name '$ln' is used twice\n" if $seen{$ln}++;
+    die "Palette name '$sn' is used twice\n" if $sn ne $ln&&$seen{$sn}++;
+    push @lname,$ln;push @sname,$sn;push @offset,scalar @c;
 
-        # Store palette header information, checking that neither name has
-        # been used before
-        $lf[$p]=$1;$sf[$p]=$2;
-        die "Palette name '$1' is used twice\n" if $seen{$1}++;
-        die "Palette name '$2' is used twice\n" if $2 ne $1&&$seen{$2}++;
-        $ke[$p]=$#c+1;$nu[$p]=1;
-
-        # Process the first color. If there are three entries, this palette has
-        # equal spacing between colors; if there are four entries this palette
-        # has unequal spacing.
-        @a=split ' ',<A>;$l++;
-        die "Can't parse color on line $l\n" unless $#a==2||$#a==3;
-        $n[$p]=$#a;
-        push @c,@a;
-        @st=([@a]);
-
-        # Search for additional colors
-        while(<A>) {
-            $l++;
-            
-            # Check for completion of this palette
-            last if /^[ \t]*\n$/;
-
-            # Parse the color, and make sure that the number of entries matches
-            # the first color
-            @a=split;$nu[$p]++;
-            die "Can't parse color on line $l\n" unless $#a==2||$#a==3;
-            die "Inconsistent number of entries on line $l\n" unless $#a==$n[$p];
-            push @c,@a;
-            push @st,[@a];
-        }
-        check_palette($lf[$p],\@st);
-        $p++;
-    } else {
-        die "Can't parse header on line $l\n";
+    # Read the colors up to the next blank line or the end of the file. If the
+    # first color has three entries, this palette has equal spacing between
+    # colors; if it has four, the fourth is the color's position.
+    my @st;
+    while(<$in>) {
+        $l++;
+        last if /^[ \t]*\n$/;
+        my @a=split;
+        die "Can't parse color on line $l\n" unless @a==3||@a==4;
+        die "Inconsistent number of entries on line $l\n" if @st&&@a!=@{$st[0]};
+        push @c,@a;push @st,[@a];
     }
+    die "Palette '$ln' has no colors\n" unless @st;
+    check_palette($ln,\@st);
+    push @equal,@{$st[0]}==3;push @ncol,scalar @st;
 }
-close A;
+close $in;
+my $p=@lname;
+my $q=@c;
+die "No palettes found\n" unless $p>0;
 
 # Output the C++ header file, declaring the two palette data structures
-$q=$#c+1;
-open A,">gp_pal_defs.hh" or die "Can't open palette info header file\n";
-print A <<EOF;
+open my $out,'>','gp_pal_defs.hh' or die "Can't open palette info header file\n";
+print $out <<EOF;
 #ifndef GP_PAL_DEFS_HH
 #define GP_PAL_DEFS_HH
 
@@ -103,37 +95,25 @@ void gp_list_palettes(FILE *fp=stdout);
 
 #endif
 EOF
-close A;
+close $out;
 
-# Output the C++ implementation file
-open A,">gp_pal_defs.cc" or die "Can't open palette info implementation file\n";
-print A <<EOF;
-#include "gp_pal_defs.hh"
-
-const float gp_pal_cols[$q]={
-EOF
-
-# Output the palette colors in a compressed format
-$k=0;
-while($k<$q-12) {
-    print A "    ";
-    print A "$c[$_]," foreach $k..($k+10);
-    $k+=11;
-    print A "$c[$k],\n";
-    $k++;
+# Output the C++ implementation file, starting with the palette colors,
+# twelve to a line
+open $out,'>','gp_pal_defs.cc' or die "Can't open palette info implementation file\n";
+print $out "#include \"gp_pal_defs.hh\"\n\nconst float gp_pal_cols[$q]={\n";
+for(my $k=0;$k<$q;$k+=12) {
+    my $e=$k+11<$q-1?$k+11:$q-1;
+    print $out "    ",join(',',@c[$k..$e]),$e==$q-1?"\n":",\n";
 }
-print A "    ";
-print A "$c[$_]," foreach $k..($q-2);
-$k=$q-1;
 
 # Output the palette descriptions
-print A "$c[$k]\n};\n\ngp_palette gp_pals[$p]={\n";
-printf A '    gp_palette(%s,%d,gp_pal_cols+%d,"%s","%s")%s',
-    $n[$_]==2?"true":"false",$nu[$_],$ke[$_],
-    $lf[$_],$sf[$_],$_==$p-1?"\n":",\n" foreach (0..$p-1);
+print $out "};\n\ngp_palette gp_pals[$p]={\n";
+printf $out '    gp_palette(%s,%d,gp_pal_cols+%d,"%s","%s")%s',
+    $equal[$_]?"true":"false",$ncol[$_],$offset[$_],
+    $sname[$_],$lname[$_],$_==$p-1?"\n":",\n" foreach (0..$p-1);
 
-# Output the function for matching palette names 
-print A <<EOF;
+# Output the functions for matching and listing palette names
+print $out <<EOF;
 };
 
 /** Finds the index of the palette matching a given string.
@@ -151,8 +131,7 @@ int gp_pal_index(const char *str) {
  * \\param[in] fp the file handle to write to. */
 void gp_list_palettes(FILE *fp) {
     for(int i=0;i<$p;i++)
-        fprintf(fp,"%d: %s [%s]\\n",i,gp_pals[i].sname,gp_pals[i].lname);
+        fprintf(fp,"%d: %s [%s]\\n",i,gp_pals[i].lname,gp_pals[i].sname);
 }
 EOF
-
-close A;
+close $out;
