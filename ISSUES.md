@@ -66,7 +66,7 @@ UBSan or with small test programs; items in B were found by reading it.
   position is below 1 lets `cp` reach the last stop and read past it; two
   stops at the same position divide by zero. `pal_parse.pl` checks for
   neither.
-- [ ] **B17.** `output_gnuplot` applies gamma inversely to `colorbar` and
+- [x] **B17.** `output_gnuplot` applies gamma inversely to `colorbar` and
   `bitmap_field -g` (it gives P(t^(1/γ)), they give P(t^γ)), and
   `output_text` ignores gamma for unequally spaced palettes. Latent, since
   `gpp_info` never passes a gamma.

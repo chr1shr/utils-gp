@@ -81,8 +81,11 @@ void gp_palette::col_internal(float fv,float &re,float &gr,float &bl) {
 
 /** Writes the palette in a format that can be read as a Gnuplot command.
  * \param[in] fp the file handle to write to.
- * \param[in] gamma the gamma value to apply to the palette. */
+ * \param[in] gamma the gamma value to apply to the palette. As in colorbar and
+ *                  bitmap_field -g, position t shows the palette color at
+ *                  t^gamma, so a color stop at s is placed at s^(1/gamma). */
 void gp_palette::output_gnuplot(FILE *fp,double gamma) {
+    double ig=1./gamma;
 
     // Write the command and the first color
     fprintf(fp,"set palette defined (0. \"#%06x\"",hex_col(c));
@@ -91,23 +94,25 @@ void gp_palette::output_gnuplot(FILE *fp,double gamma) {
     if(equal) {
         double fac=1./(n-1);
         const float *cp=c+3;
-        for(int k=1;k<n;k++,cp+=3) fprintf(fp,",%g \"#%06x\"",pow(k*fac,gamma),hex_col(cp));
+        for(int k=1;k<n;k++,cp+=3) fprintf(fp,",%g \"#%06x\"",pow(k*fac,ig),hex_col(cp));
     } else for(const float *cp=c+4;cp<c+4*n;cp+=4)
-        fprintf(fp,",%g \"#%06x\"",pow(cp[3],gamma),hex_col(cp));
+        fprintf(fp,",%g \"#%06x\"",pow(cp[3],ig),hex_col(cp));
     fputs(")\n",fp);
 }
 
 /** Writes the palette as a simple text file, which can be used for graphing
  * and analysis.
  * \param[in] fp the file handle to write to.
- * \param[in] gamma the gamma value to apply to the palette. */
+ * \param[in] gamma the gamma value to apply to the palette, placing a color
+ *                  stop at s at position s^(1/gamma), as in output_gnuplot. */
 void gp_palette::output_text(FILE *fp,double gamma) {
+    double ig=1./gamma;
     if(equal) {
         double fac=1./(n-1);
         const float *cp=c;
-        for(int k=0;k<n;k++,cp+=3) fprintf(fp,"%g %g %g %g\n",pow(k*fac,gamma),*cp,cp[1],cp[2]);
+        for(int k=0;k<n;k++,cp+=3) fprintf(fp,"%g %g %g %g\n",pow(k*fac,ig),*cp,cp[1],cp[2]);
     } else for(const float *cp=c;cp<c+4*n;cp+=4)
-        fprintf(fp,"%g %g %g %g\n",cp[3],*cp,cp[1],cp[2]);
+        fprintf(fp,"%g %g %g %g\n",pow(cp[3],ig),*cp,cp[1],cp[2]);
 }
 
 /** Outputs a PNG color bar key of the palette used in the bitmap image output.
