@@ -913,6 +913,16 @@ float gp_matrix::lp_norm(double p) {
     return static_cast<float>(pow(lp/mn,1./p));
 }
 
+/** Calculates the infinity norm of the field, the largest absolute value,
+ * ignoring NaN values in the same way as field_range.
+ * \return The computed norm, or NaN if every value is NaN. */
+float gp_matrix::linf_norm() {
+    float zlo,zhi;
+    field_range(zlo,zhi);
+    zlo=fabs(zlo);zhi=fabs(zhi);
+    return zlo>zhi?zlo:zhi;
+}
+
 /** Calculates the mean value of the field, ignoring NaN values.
  * \return The mean value, or NaN if every value is NaN. */
 float gp_matrix::average() {

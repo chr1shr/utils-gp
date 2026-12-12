@@ -59,7 +59,7 @@ the same form.
   undefined).
 - Analysis: `field_lp` (bilinear interpolation), `x_transect`/`y_transect`,
   `y_extrema`, `circle_average`, `field_range`, `average`, `l1_l2_norm`,
-  `lp_norm`.
+  `lp_norm`, `linf_norm`.
 - Changing the field: `crop` (by **index**), `power` (gamma that keeps the
   sign), `zero_project`, `half_downsample`, `set_coordinate_ranges`.
 - Output: `output` (binary matrix; writes to stdout by default),

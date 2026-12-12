@@ -129,6 +129,7 @@ class gp_matrix {
         void field_range(float &zlo,float &zhi);
         void l1_l2_norm(float &l1,float &l2);
         float lp_norm(double p);
+        float linf_norm();
     private:
         /** Assignment is not supported: it is declared but not defined, so
          * that an accidental assignment fails to compile rather than
