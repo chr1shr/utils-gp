@@ -43,7 +43,7 @@ int main(int argc,char **argv) {
         fld.field_range(zlo,zhi);
         printf("%s: %d by %d points, (min,avg,max)=(%g,%g,%g) (dx,dy)=(%g,%g)\n",
             argv[argc-1],m,n,zlo,fld.average(),zhi,
-            (fld.x[m-1]-*fld.x)/(m-1),(fld.y[n-1]-*fld.y)/(n-1));
+            fld.dx,fld.dy);
     } else {
 
         // If some options were provided, then print the corresponding
@@ -55,6 +55,6 @@ int main(int argc,char **argv) {
             printf("%g %g%c",zlo,zhi,oflags&12?' ':'\n');
         }
         if(oflags&4) printf("%g%c",fld.average(),oflags&8?' ':'\n');
-        if(oflags&8) printf("%g %g\n",(fld.x[m-1]-*fld.x)/(m-1),(fld.y[n-1]-*fld.y)/(n-1));
+        if(oflags&8) printf("%g %g\n",fld.dx,fld.dy);
     }
 }

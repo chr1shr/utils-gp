@@ -45,9 +45,11 @@ UBSan or with small test programs; items in B were found by reading it.
   given on the command line.
 - [x] **A12.** `output_stepped` never frees its row buffer, and allocates
   `max(2m+1,2n)` floats where `2m+1` are needed.
-- [ ] **A13.** Grids with one point in a direction give NaN spacings
+- [x] **A13.** Grids with one point in a direction give NaN spacings
   (`gen_test 1`), and `output_stepped` reads `x[1]` and `y[1]` out of
-  bounds on them.
+  bounds on them. *Fixed: such a direction gets zero spacings;
+  `output_stepped` refuses it; `gen_test` needs a size of at least 2. See
+  B22 for `field_lp`.*
 
 ## B. Bugs found by reading the code
 
@@ -87,7 +89,7 @@ UBSan or with small test programs; items in B were found by reading it.
 - [ ] **C3.** Duplication: the two `output_contours`/`trace_path` pairs (merge
   with a possibly-NULL `phi`); the two `circle_average`s; `ds_row_set`/
   `ds_row_add`; the phi-masking logic in `gpm_process` and `gpm_extrema`;
-  `gpm_extrema`'s own min/max loop; `gpm_metrics` recomputing `dx, dy`.
+  `gpm_extrema`'s own min/max loop; ~~`gpm_metrics` recomputing `dx, dy`~~ (done with A13).
 - [ ] **C4.** Encapsulation: `s` (contour scratch space) is public;
   `fatal_error` could be a free function; `logarithm()` hard-codes
   `bitmap_field:` in its messages and calls `exit` itself.

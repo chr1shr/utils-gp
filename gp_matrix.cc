@@ -105,13 +105,16 @@ void gp_matrix::set_coordinate_ranges(double ax,double bx,double ay,double by) {
 
     // Set coordinate arrays. Work internally with double precision for higher
     // accuracy, even though the x and y arrays will only be stored in single
-    // precision.
-    double ddx=(bx-ax)/(m-1),ddy=(by-ay)/(n-1);
+    // precision. A direction with a single grid point is placed at the lower
+    // end of its range.
+    double ddx=m>1?(bx-ax)/(m-1):0,ddy=n>1?(by-ay)/(n-1):0;
     for(int i=0;i<m;i++) x[i]=ax+i*ddx;
     for(int j=0;j<n;j++) y[j]=ay+j*ddy;
 
-    // Set grid spacing constants
-    dx=ddx;dy=ddy;xsp=1./ddx;ysp=1./ddy;
+    // Set grid spacing constants, which are zero where the spacing is
+    // undefined
+    dx=ddx;dy=ddy;
+    xsp=m>1?1./ddx:0;ysp=n>1?1./ddy:0;
 }
 
 /** Uses a bisection search to find the position in an ordered array where a
@@ -150,10 +153,11 @@ void gp_matrix::allocate() {
 }
 
 /** Sets the grid spacings and their reciprocals from the coordinate arrays,
- * assuming that the coordinates are equally spaced. */
+ * assuming that the coordinates are equally spaced. In a direction with a
+ * single grid point the spacing is undefined, and both are set to zero. */
 void gp_matrix::set_spacings() {
-    dx=(x[m-1]-*x)/(m-1);xsp=1/dx;
-    dy=(y[n-1]-*y)/(n-1);ysp=1/dy;
+    if(m>1) {dx=(x[m-1]-*x)/(m-1);xsp=1/dx;} else dx=xsp=0;
+    if(n>1) {dy=(y[n-1]-*y)/(n-1);ysp=1/dy;} else dy=ysp=0;
 }
 
 /** Reads in data from a file in Gnuplot matrix binary format. If the
@@ -269,6 +273,7 @@ void gp_matrix::output(FILE *fp) {
  * rectangular step.
  * \param[in] fp the file handle to write to. */
 void gp_matrix::output_stepped(FILE *fp) {
+    if(m<2||n<2) fatal_error("Stepped output needs at least two grid points in each direction",1);
     int i,j,dm=(m<<1)+1;
     float v,*tmp=new float[dm],*tp=tmp;
 
