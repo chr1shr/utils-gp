@@ -139,6 +139,20 @@ class gp_matrix {
          * \param[in] (i,j) the grid index to consider.
          * \return Whether the index is out of bounds or not. */
         inline bool oob(int i,int j) {return i<0||j<0||i>=m-1||j>=n-1;}
+        /** Finds the grid interval to use for linear interpolation in one
+         * direction. Positions outside the grid use the nearest interval,
+         * so that they are extrapolated.
+         * \param[in,out] t the position in grid index units; on exit, the
+         *                  fractional position within the interval.
+         * \param[in] d the number of grid points in this direction.
+         * \return The index of the interval. With a single grid point there
+         *         is no interval, and the index and fraction are zero. */
+        inline int interval(float &t,int d) {
+            if(d<2) {t=0;return 0;}
+            int k=(int) t;
+            if(k<0) k=0;else if(k>d-2) k=d-2;
+            t-=k;return k;
+        }
         int bisection_search(float *q,float t,int lo,int hi);
         bool move(int &i,int &j,bool &vert,bool &back,bool rem);
         void trace_path(int i,int j,bool vert,FILE *fp,float h);

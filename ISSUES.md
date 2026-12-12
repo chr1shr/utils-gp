@@ -77,8 +77,9 @@ UBSan or with small test programs; items in B were found by reading it.
 - [x] **B20.** `read()` does not check that the file's row count matches `n`.
 - [x] **B21.** `average`, `zero_project` and `l1_l2_norm` accumulate in
   `float`; use `double`.
-- [ ] **B22.** `field_lp_int`, and so `field_lp`, read out of bounds on grids
-  with one point in a direction (it clamps `i` to `m-2`).
+- [x] **B22.** `field_lp_int`, and so `field_lp`, read out of bounds on grids
+  with one point in a direction (it clamps `i` to `m-2`). *Fixed, along with
+  the same problem in `x_transect`, `y_transect` and `y_extrema`.*
 
 ## C. Cleanup
 
@@ -106,8 +107,8 @@ UBSan or with small test programs; items in B were found by reading it.
   ignored; numeric arguments are read with `atoi`/`atof`, which accept
   trailing junk (`gen_test 400x` runs with 400).
 - [ ] **C7.** Comments: typos ("horitzontal", "numbe", "paletter",
-  "extramal", "valuesgq", "slighty"); `/*` instead of `/**` on `x_transect`
-  and `y_extrema`; stale comments (`power()` says negatives become zero;
+  "extramal", "valuesgq", "slighty"); ~~`/*` instead of `/**` on `x_transect`
+  and `y_extrema`~~ (fixed with A4 and B22); stale comments (`power()` says negatives become zero;
   "Close file"; "output contours" in `output_text`; "-p option ... exponent"
   in `bitmap_field`; `\param filename` that should be `fp`); `bitmap_field
   -l` is undocumented in the README.

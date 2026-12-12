@@ -322,31 +322,28 @@ void gp_matrix::output_stepped(FILE *fp) {
  * \return The interpolated value. */
 float gp_matrix::field_lp_int(float xi,float yi) {
 
-    // Determine which grid square to consider
-    int i=(int) xi,j=(int) yi;
-    if(i<0) i=0;else if(i>m-2) i=m-2;
-    if(j<0) j=0;else if(j>n-2) j=n-2;
-    xi-=i;yi-=j;
+    // Determine which grid square to consider. In a direction with a single
+    // grid point, the offset to the neighboring point is zero.
+    int i=interval(xi,m),j=interval(yi,n),di=m>1?1:0,dj=n>1?m:0;
 
     // Carry out the bilinear interpolation in the square
     float *fp=f+(i+m*j);
-    return (1-yi)*((1-xi)*(*fp)+xi*fp[1])+yi*((1-xi)*fp[m]+xi*fp[m+1]);
+    return (1-yi)*((1-xi)*(*fp)+xi*fp[di])+yi*((1-xi)*fp[dj]+xi*fp[dj+di]);
 }
 
-/* Calculates an x-transect of the field values.
+/** Calculates an x-transect of the field values.
  * \param[in] ys the y position of the transect.
  * \param[in] xt a pointer in which to store the field values. */
 void gp_matrix::x_transect(float ys,float *xt) {
 
-    // Determine which columns of the field values to consider
+    // Determine which rows of the field values to consider
     ys-=*y;ys*=ysp;
-    int j=(int) ys;
-    if(j<0) j=0;else if(j>n-2) j=n-2;ys-=j;
+    int j=interval(ys,n),dj=n>1?m:0;
 
     // Carry out linear interpolation of the field values
     float *fp=f+m*j,*xp=xt;
     while(xp<xt+m) {
-        *(xp++)=*fp*(1-ys)+fp[m]*ys;
+        *(xp++)=*fp*(1-ys)+fp[dj]*ys;
         fp++;
     }
 }
@@ -358,13 +355,12 @@ void gp_matrix::y_transect(float xs,float *yt) {
 
     // Determine which columns of the field values to consider
     xs-=*x;xs*=xsp;
-    int i=(int) xs;
-    if(i<0) i=0;else if(i>m-2) i=m-2;xs-=i;
+    int i=interval(xs,m),di=m>1?1:0;
 
     // Carry out linear interpolation of the field values
     float *fp=f+i,*yp=yt;
     while(yp<yt+n) {
-        *(yp++)=*fp*(1-xs)+fp[1]*xs;
+        *(yp++)=*fp*(1-xs)+fp[di]*xs;
         fp+=m;
     }
 }
@@ -376,15 +372,14 @@ void gp_matrix::y_extrema(float xs,float &fmin,float &fmax) {
 
     // Determine which columns of the field to consider
     xs-=*x;xs*=xsp;
-    int i=(int) xs;
-    if(i<0) i=0;else if(i>m-2) i=m-2;xs-=i;
+    int i=interval(xs,m),di=m>1?1:0;
 
     // Determine the minimum and maximum of the interpolated field values,
     // starting from the bottom row
     float *fp=f+i,fv;
-    fmin=fmax=*fp*(1-xs)+fp[1]*xs;
+    fmin=fmax=*fp*(1-xs)+fp[di]*xs;
     for(fp+=m;fp<f+mn;fp+=m) {
-        fv=*fp*(1-xs)+fp[1]*xs;
+        fv=*fp*(1-xs)+fp[di]*xs;
         if(fv>fmax) fmax=fv;
         if(fv<fmin) fmin=fv;
     }
