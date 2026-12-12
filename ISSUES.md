@@ -161,10 +161,12 @@ the analyzer; D9–D13 are cleanup.
   current directory, but Gnuplot runs in the figure's directory, so running
   it on `figs/a.gnuplot` from the parent directory fails. *Fixed: images
   are looked up in the figure's directory.*
-- [ ] **D5.** `output_bitmap_upsample` does not check `ups>=1` (the analyzer
+- [x] **D5.** `output_bitmap_upsample` does not check `ups>=1` (the analyzer
   finds a double free of the row buffers when `ups<=0`), and staggered
   upsampling of a grid with `m<2` or `n<2` makes a zero-width image that
-  libpng rejects with an unhelpful "setjmp error".
+  libpng rejects with an unhelpful "setjmp error". *Fixed: these are fatal
+  errors with clear messages, as is an upsampled image whose size overflows
+  an `int`.*
 - [ ] **D6.** `interval()`, used by `field_lp` and the transects, converts a
   float to `int` before clamping, which is undefined for NaN or huge
   coordinates.

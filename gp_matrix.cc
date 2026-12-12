@@ -790,6 +790,10 @@ void gp_matrix::output_bitmap(const char* filename,float zlo,float zhi,int p_ind
  * \param[in] p_ind the palette index. */
 void gp_matrix::output_bitmap_upsample(const char* filename,int ups,bool stagger,float zlo,float zhi,int p_ind) {
 #ifdef HAS_PNG
+    if(ups<1) fatal_error("Upsampling factor must be at least 1",1);
+    if(stagger&&(m<2||n<2))
+        fatal_error("Staggered output needs at least two grid points in each direction",1);
+    if(ups>INT_MAX/3/m||ups>INT_MAX/n) fatal_error("Upsampled image too large",1);
 
     // Create PNG bitmap array image
     int sta=stagger?-(ups>>1):0,i,j=sta,jj,lj,uj,
