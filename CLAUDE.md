@@ -1,0 +1,187 @@
+# CLAUDE.md
+
+This file guides Claude Code when working in this repository.
+
+## Overview
+
+utils-gp is a small C++ library and a set of command-line tools for 2D
+fields stored in Gnuplot's **binary matrix** format. See `README.md` for the
+format layout, worked examples and the papers that use the tools. The
+format is float32 throughout:
+`m, x0..x(m-1)` followed by `n` rows of `y_j, f(0,j)..f(m-1,j)`.
+
+Main uses: pixel-accurate PNG bitmaps with custom palettes, clipping a field
+with a level-set function, and tracing contours (optionally clipped by a
+level set). The tools are designed for scripted batch processing, e.g.
+rendering movie frames.
+
+## Build
+
+- The Makefile includes `../config.mk` from the **parent** directory, which
+  is shared with sibling repositories. Templates are in `config/`
+  (`config.mk.linux`, `.mac_mp`, `.mac_hb`, `.win_cw`). Never commit a
+  `config.mk`.
+- `make` builds `libgpmtx.a` and every executable. `make clean` removes all
+  build products, including the generated palette files.
+- The default flags are `-Wall -ansi -pedantic`, i.e. **C++98**. Don't use
+  C++11 or later features (`auto`, `nullptr`, range-for, `<random>`, etc.).
+- PNG output needs libpng and the `-DHAS_PNG` flag (set in
+  `png_iflags`/`png_lflags`). Without it, the code still compiles and the
+  bitmap functions print "No PNG support".
+- `make depend` regenerates `Makefile.dep`.
+- Builds must stay free of warnings.
+
+## Source layout
+
+| File | Role |
+|---|---|
+| `gp_matrix.hh/.cc` | The `gp_matrix` class: almost all of the library logic. |
+| `gp_palette.hh/.cc` | The `gp_palette` class: scalar → RGB conversion, colorbars and the libpng wrapper (`gp_matrix_png_write`). |
+| `palettes.txt` | Palette definitions written as plain text. **Edit this file to add or change palettes.** |
+| `pal_parse.pl` | Generates `gp_pal_defs.hh/.cc` from `palettes.txt` (the Makefile runs it automatically). |
+| `gp_pal_defs.hh/.cc` | **Generated and git-ignored; don't edit.** Defines `gp_pal_cols[]`, `gp_pals[]`, `gp_pal_index()` and `gp_list_palettes()`. |
+| `*.cc` (others) | One file per executable (see below). `gpm_test.cc` is a scratch test and is not in the Makefile. |
+
+### palettes.txt format
+Each palette is a header line `# long_name [abc]`, where `abc` is the
+three-letter short name, followed by one color stop per line, with a blank
+line between palettes. A stop is either `R G B` (stops evenly spaced) or
+`R G B pos` (explicit position in [0,1]). Every stop in a palette must use
+the same form.
+
+### gp_matrix essentials
+- Public data: `m, n, mn` (sizes), `x[m]`, `y[n]`, `f[mn]` (row-major:
+  `f[i+m*j]`), and `dx, dy, xsp, ysp` (spacing and its reciprocal, assuming
+  a uniform grid).
+- Constructors: from a file, empty `(m,n)`, copy, and a cropped copy of
+  another matrix by coordinate range `(gp, xmin, xmax, ymin, ymax)`.
+- Analysis: `field_lp` (bilinear interpolation), `x_transect`/`y_transect`,
+  `y_extrema`, `circle_average`, `field_range`, `average`, `l1_l2_norm`,
+  `lp_norm`.
+- Changing the field: `crop` (by **index**), `power` (gamma that keeps the
+  sign), `zero_project`, `half_downsample`, `set_coordinate_ranges`.
+- Output: `output` (binary matrix; writes to stdout by default),
+  `output_stepped`, `output_contours` (optionally clipped by a level set
+  `phi`), `output_bitmap`, `output_bitmap_upsample`.
+- Errors go through `fatal_error`/`gp_safe_fopen`, which print a message and
+  `exit()`. There are no exceptions.
+
+### Style
+Compact C-style C++: `FILE*`/stdio rather than iostreams, raw
+`new[]`/`delete[]`, terse names, Doxygen `/** ... \param */` comments on
+functions and members. Follow the existing style when making edits.
+
+## Running the utilities
+
+Each executable prints its usage and exits with status 1 when run without
+arguments. Palettes can be named by short code (`hea`) or long name
+(`heat`); run `./gpp_info list` to see all of them. Where noted, `-` as the
+output file means stdout.
+
+### gen_test: generate test fields
+```
+./gen_test <grid_size>
+```
+Writes `waves.fe` (a wave pattern) and `sellipse.fe` (a superellipse level
+set with zero contour `(x-.5)^4+(y-.5)^4=.4^4`) on an N×N grid over [0,1]².
+Both files go to the current directory.
+
+### gpm_metrics: summary statistics
+```
+./gpm_metrics [-d] [-e] [-a] [-s] <input_field>
+```
+With no flags it prints one human-readable line. With flags it prints bare
+numbers for scripts: `-d` dimensions, `-e` min and max, `-a` average, `-s`
+grid spacings.
+
+### gpm_extrema: min and max, optionally within a level set
+```
+./gpm_extrema [-c <phi_field>] [-r] <input_field>
+```
+Prints `min max`. With `-c` it only counts points where `phi<0` (or `phi>0`
+with `-r`). `phi` can have the same dimensions as the field, or one less in
+each direction (staggered grid, interpolated).
+
+### gpm_process: clean, project, crop, step
+```
+./gpm_process [opts] <input_field> <output_field|->
+  -c <phi_field>   set values where phi>0 to zero (cleaning)
+  -r               reverse: clean where phi<0 instead
+  -n               clean with NaN instead of zero
+  -p               subtract the mean (zero-mean projection)
+  -k x0 x1 y0 y1   crop to coordinate range [x0:x1]×[y0:y1] (keeps one
+                   extra grid point beyond each bound)
+  -s               write a "stepped" double-resolution field
+```
+Order of operations: project, then clean, then crop, then output. The `phi`
+dimension rules are the same as for `gpm_extrema`.
+
+### make_contour: trace contours
+```
+./make_contour [-p <phi>] <in_file> <out_file|-> [h1 h2 ...]
+./make_contour [-p <phi>] <in_file> <out_file|-> r <start> <incr> <n>
+```
+Writes contour polylines as text (`x y` per line, blank lines between
+segments), ready for `plot 'file' with lines`. With no heights it traces
+the zero contour. `-p` removes the parts of each contour where `phi>0`.
+
+### bitmap_field: render a field to PNG
+```
+./bitmap_field [-p <palette>] [-g <gamma>] [-l] [-h] [-u <ups>] [-s]
+               [-n <RRGGBB>] [-c <ilo> <ihi> <jlo> <jhi>]
+               <field> <output_png> [<zlo> <zhi>]
+```
+One pixel per grid point by default. Without `zlo zhi` the color range is
+stretched to the data range, and the range used is printed to stdout.
+- `-p`: palette (default: the first one in `palettes.txt`).
+- `-g`: gamma transform of the values, keeping their sign.
+- `-l`: natural logarithm of the values (non-positive values are reported
+  and set to the smallest positive value).
+- `-n`: color for NaN values as six hex digits, optionally after `#`
+  (default black). NaN values are also left out of the automatic range.
+- `-h`: halve the resolution; repeat to halve again.
+- `-u`: upsample by an integer factor from 1 to 32, with bilinear
+  interpolation.
+- `-s`: staggered upsampling.
+- `-c`: crop by grid index (lower bound inclusive, upper exclusive).
+
+Processing order: downsample, then crop, then gamma, then render.
+
+### colorbar: PNG color bar for a palette
+```
+./colorbar {h|v} <palette> <width> <height> <output_png> [gamma]
+```
+
+### gpp_info: palette information
+```
+./gpp_info list             # list palettes (short and long names)
+./gpp_info gnu <palette>    # print a Gnuplot "set palette defined (...)" command
+./gpp_info txt <palette>    # print the color stops as "pos R G B"
+```
+
+### output_text: matrix to plain text
+```
+./output_text <in_file> <out_file>
+```
+Writes the field values only (one grid row per line, no coordinates), which
+suits Gnuplot's `matrix` (non-binary) mode or other tools.
+
+## Testing
+
+There is no automated test suite. To smoke-test a change, run the tools in a
+scratch directory (not the repo):
+```
+./gen_test 200
+./gpm_metrics waves.fe
+./gpm_process -c sellipse.fe waves.fe clip.fe
+./bitmap_field -p hea waves.fe waves.png
+./make_contour -p sellipse.fe waves.fe trim.ctr r -1 0.5 5
+./colorbar h heat 600 100 heat.png
+```
+If a change affects bitmap colors, compare PNGs before and after. Note that
+`col()` in `gp_palette.hh` applies `scale_and_clip` exactly once before
+calling `col_internal`; keep it that way.
+
+## Known issues
+See `ISSUES.md`, which numbers the known bugs and cleanup items; tick an item
+there in the commit that fixes it.
