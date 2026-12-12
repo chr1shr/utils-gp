@@ -36,9 +36,12 @@ class gp_palette {
         inline bool match_long(const char* str) {
             return strcmp(str,lname)==0;
         }
+        /** Scales a scalar for the palette and clips it to [0,1]. A NaN
+         * gives 0, so that it cannot reach the integer conversion in
+         * col_internal. */
         inline float scale_and_clip(float &fv) {
             fv=(1/255.)*(fv*256-0.5);
-            return fv<0?0:(fv>1?1:fv);
+            return fv>0?(fv<1?fv:1):0;
         }
         /** Computes an (R,G,B) color from a scalar input.
          * \param[in] fv the scalar.

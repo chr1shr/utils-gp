@@ -34,7 +34,7 @@ UBSan or with small test programs; items in B were found by reading it.
   it. Reversed ranges are not rejected.
 - [x] **A8.** `bitmap_field -c` with `ilo>=ihi` (or `jlo>=jhi`, or `ilo>=m`)
   makes `crop()` allocate a negative size and abort.
-- [ ] **A9.** A constant field (or `zlo==zhi`) gives `izra=inf`, so the
+- [x] **A9.** A constant field (or `zlo==zhi`) gives `izra=inf`, so the
   palette is evaluated at NaN, which is undefined behavior.
 - [ ] **A10.** NaN values, which `gpm_process -n` writes on purpose, make
   `field_range` and the tools report `nan`, and are passed to the palette as

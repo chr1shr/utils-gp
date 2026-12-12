@@ -750,6 +750,19 @@ void gp_matrix::fatal_error(const char *p,int status) {
     exit(status);
 }
 
+#ifdef HAS_PNG
+/** Maps a field value to the [0,1] range of a palette.
+ * \param[in] v the field value.
+ * \param[in] zlo the field value at the start of the palette.
+ * \param[in] izra the reciprocal of the width of the range, or zero if the
+ *                 range has zero width.
+ * \return The mapped value. When the range has zero width, values below it
+ *         map to 0, values above it to 1, and values equal to it to 0.5. */
+static inline float gp_unit(float v,float zlo,float izra) {
+    return izra!=0?(v-zlo)*izra:(v<zlo?0:(v>zlo?1:0.5f));
+}
+#endif
+
 /** Outputs a color bitmap of the field information in PNG format, with one
  * pixel corresponding to each field value.
  * \param[in] filename the name of the file to write to.
@@ -763,10 +776,10 @@ void gp_matrix::output_bitmap(const char* filename,float zlo,float zhi,int p_ind
 
     // Assemble bitmap information
     int i,j;
-    float izra=1.0/(zhi-zlo),*fp=f;
+    float izra=zhi==zlo?0:1.0/(zhi-zlo),*fp=f;
     for(j=n-1;j>=0;j--) {
         png_byte* rp=(rowp[j]=new png_byte[3*m]);
-        for(i=0;i<m;i++,fp++) gp_pals[p_ind].col((*fp-zlo)*izra,rp);
+        for(i=0;i<m;i++,fp++) gp_pals[p_ind].col(gp_unit(*fp,zlo,izra),rp);
     }
 
     // Output the file
@@ -803,7 +816,7 @@ void gp_matrix::output_bitmap_upsample(const char* filename,int ups,bool stagger
     png_bytep *rowp=new png_bytep[sn];
 
     // Assemble bitmap information
-    float izra=1.0/(zhi-zlo),*fp=f;
+    float izra=zhi==zlo?0:1.0/(zhi-zlo),*fp=f;
     for(j=sta;j<sn;) {
         uj=j<=0?sn:sn-j;j+=ups;
         lj=j>=sn?0:sn-j;
@@ -817,7 +830,7 @@ void gp_matrix::output_bitmap_upsample(const char* filename,int ups,bool stagger
         for(i=sta;i<sm;fp++) {
             i+=ups;
             re=rowp[lj]+3*(i>=sm?sm:i);
-            gp_pals[p_ind].col((*fp-zlo)*izra,rp);
+            gp_pals[p_ind].col(gp_unit(*fp,zlo,izra),rp);
             while(rp<re) {*rp=rp[-3];rp++;}
         }
     }
