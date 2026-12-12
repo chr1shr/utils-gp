@@ -68,8 +68,10 @@ def main():
     if run:
         if os.path.exists(box): os.remove(box)
         d=os.path.dirname(gp) or '.'
-        r=subprocess.run(['gnuplot',os.path.basename(gp)],cwd=d,
-                         capture_output=True,text=True)
+        try:
+            r=subprocess.run(['gnuplot',os.path.basename(gp)],cwd=d,
+                             capture_output=True,text=True)
+        except FileNotFoundError: fail("can't run gnuplot: is it installed?")
         for ln in r.stderr.split('\n'):
             if ln.strip() and 'deprecated' not in ln and ln.strip()!='^':
                 sys.stderr.write("gnuplot: %s\n"%ln)

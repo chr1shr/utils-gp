@@ -130,7 +130,7 @@ UBSan or with small test programs; items in B were found by reading it.
   static pattern rule; executables are compiled without `png_iflags`, so
   `gp_palette` is defined differently in different translation units
   (harmless in practice).
-- [ ] **C11.** `gpbbox.py` does not check that `pdftoppm` and `convert`
+- [x] **C11.** `gpbbox.py` does not check that `pdftoppm` and `convert`
   succeeded, and does not need ImageMagick: `pdftoppm` without `-png`
   writes PPM directly.
 

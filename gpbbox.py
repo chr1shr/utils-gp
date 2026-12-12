@@ -18,6 +18,11 @@ import sys,os,re,subprocess,tempfile,shutil
 def fail(m):
     sys.stderr.write("gpbbox: %s\n"%m); sys.exit(1)
 
+def run(cmd):
+    """Runs a command, stopping with a message if it is not installed."""
+    try: return subprocess.run(cmd,capture_output=True,text=True)
+    except FileNotFoundError: fail("can't run %s: is it installed?"%cmd[0])
+
 def main():
     dpi=600; pad=0.01
     skip=set()
@@ -61,21 +66,20 @@ def main():
             "\\graphicspath{{%s/}}\n"
             "\\begin{document}\\noindent\\input{%s}\\end{document}\n"
             %(MARG,Wbp/72+2*MARG,Hbp/72+2*MARG,d,os.path.join(d,stem)))
-        r=subprocess.run(['pdflatex','-interaction=nonstopmode',
-                          '-output-directory',tmp,wrap],
-                         capture_output=True,text=True)
+        r=run(['pdflatex','-interaction=nonstopmode','-output-directory',tmp,wrap])
         pdf=os.path.join(tmp,'w.pdf')
         if not os.path.exists(pdf):
             sys.stderr.write((r.stdout or '')[-1200:]); fail("could not typeset")
-        subprocess.run(['pdftoppm','-r',str(dpi),'-png','-f','1','-l','1',
-                        pdf,os.path.join(tmp,'r')],capture_output=True)
-        png=[f for f in os.listdir(tmp) if f.startswith('r') and f.endswith('.png')]
-        if not png: fail("could not rasterise")
-        ppm=os.path.join(tmp,'r.ppm')
-        subprocess.run(['convert',os.path.join(tmp,png[0]),ppm],
-                       capture_output=True)
-        raw=open(ppm,'rb').read()
-        parts=raw.split(b'\n',3); w,h=map(int,parts[1].split()); px=parts[3]
+        # pdftoppm writes a binary PPM by default, which is simple to read
+        r=run(['pdftoppm','-r',str(dpi),'-f','1','-l','1',pdf,os.path.join(tmp,'r')])
+        ppm=[f for f in os.listdir(tmp) if f.startswith('r') and f.endswith('.ppm')]
+        if r.returncode!=0 or not ppm:
+            sys.stderr.write(r.stderr or ''); fail("could not rasterise")
+        raw=open(os.path.join(tmp,ppm[0]),'rb').read()
+        hd=re.match(rb'P6\s+(\d+)\s+(\d+)\s+255\s',raw)
+        if hd is None: fail("unexpected image format from pdftoppm")
+        w,h=int(hd.group(1)),int(hd.group(2)); px=raw[hd.end():]
+        if len(px)<3*w*h: fail("image from pdftoppm is truncated")
         def ink(x,y):
             i=3*(y*w+x)
             return not(px[i]>245 and px[i+1]>245 and px[i+2]>245)
