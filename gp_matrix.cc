@@ -9,7 +9,7 @@
 /** Initializes a gp_matrix class from a file in Gnuplot matrix binary format,
  * setting up the memory to match the file geometry.
  * \param[in] filename the file name to read. */
-gp_matrix::gp_matrix(const char *filename) {
+gp_matrix::gp_matrix(const char *filename) : nan_col(0) {
     FILE *fp=gp_safe_fopen(filename,"rb");
 
     // Read in the grid size
@@ -144,12 +144,14 @@ gp_matrix::~gp_matrix() {
 }
 
 /** Allocates the x, y, and field arrays within the class. The grid spacings
- * are set to zero, since the coordinates are not known yet. */
+ * are set to zero, since the coordinates are not known yet, and the NaN color
+ * is set to black. */
 void gp_matrix::allocate() {
     x=new float[m];
     y=new float[n];
     f=new float[mn=m*n];
     dx=dy=xsp=ysp=0;
+    nan_col=0;
 }
 
 /** Sets the grid spacings and their reciprocals from the coordinate arrays,
@@ -762,6 +764,24 @@ void gp_matrix::fatal_error(const char *p,int status) {
 static inline float gp_unit(float v,float zlo,float izra) {
     return izra!=0?(v-zlo)*izra:(v<zlo?0:(v>zlo?1:0.5f));
 }
+
+/** Computes the PNG color of a field value. NaN values, which mark cells that
+ * have been cleaned away, are given a fixed color rather than a palette color.
+ * \param[in] v the field value.
+ * \param[in] (zlo,izra) the start of the color range and the reciprocal of its
+ *                       width, as for gp_unit.
+ * \param[in] pal the palette to use.
+ * \param[in] nan_col the color for NaN values, as 0xRRGGBB.
+ * \param[in,out] rp a pointer to where to store the PNG color, incremented to
+ *                   the next entry upon completion. */
+static inline void gp_png_col(float v,float zlo,float izra,gp_palette &pal,
+                              unsigned int nan_col,png_byte*& rp) {
+    if(gp_isnan(v)) {
+        *(rp++)=static_cast<png_byte>((nan_col>>16)&255);
+        *(rp++)=static_cast<png_byte>((nan_col>>8)&255);
+        *(rp++)=static_cast<png_byte>(nan_col&255);
+    } else pal.col(gp_unit(v,zlo,izra),rp);
+}
 #endif
 
 /** Outputs a color bitmap of the field information in PNG format, with one
@@ -780,7 +800,7 @@ void gp_matrix::output_bitmap(const char* filename,float zlo,float zhi,int p_ind
     float izra=zhi==zlo?0:1.0/(zhi-zlo),*fp=f;
     for(j=n-1;j>=0;j--) {
         png_byte* rp=(rowp[j]=new png_byte[3*m]);
-        for(i=0;i<m;i++,fp++) gp_pals[p_ind].col(gp_unit(*fp,zlo,izra),rp);
+        for(i=0;i<m;i++,fp++) gp_png_col(*fp,zlo,izra,gp_pals[p_ind],nan_col,rp);
     }
 
     // Output the file
@@ -831,7 +851,7 @@ void gp_matrix::output_bitmap_upsample(const char* filename,int ups,bool stagger
         for(i=sta;i<sm;fp++) {
             i+=ups;
             re=rowp[lj]+3*(i>=sm?sm:i);
-            gp_pals[p_ind].col(gp_unit(*fp,zlo,izra),rp);
+            gp_png_col(*fp,zlo,izra,gp_pals[p_ind],nan_col,rp);
             while(rp<re) {*rp=rp[-3];rp++;}
         }
     }

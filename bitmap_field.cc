@@ -8,10 +8,23 @@
 
 void syntax_message() {
     fputs("Usage: ./bitmap_field [-g <gamma>] [-h] [-l] [-s] [-p <palette>]\n"
-          "                      [-u <upsample>]\n"
+          "                      [-u <upsample>] [-n <RRGGBB>]\n"
           "                      [-c <ilo> <ihi> <jlo> <jhi>]\n"
-          "                      <field> <output_png> [<zlo> <zhi>]\n",stderr);
+          "                      <field> <output_png> [<zlo> <zhi>]\n"
+          "NaN values are drawn black, or in the hex color given with -n.\n",stderr);
     exit(1);
+}
+
+/** Reads a color written as six hexadecimal digits, RRGGBB, optionally
+ * preceded by '#'.
+ * \param[in] str the string to read.
+ * \param[out] col the color, as 0xRRGGBB.
+ * \return Whether the string was a valid color. */
+bool read_hex_color(const char *str,unsigned int &col) {
+    if(*str=='#') str++;
+    if(strlen(str)!=6||strspn(str,"0123456789abcdefABCDEF")!=6) return false;
+    col=static_cast<unsigned int>(strtoul(str,NULL,16));
+    return true;
 }
 
 int main(int argc,char **argv) {
@@ -21,6 +34,7 @@ int main(int argc,char **argv) {
 
     // Check for the -p option and if present read the exponent
     float gamma=1.;int ups=1,i=1,p_ind=0,ilo=0,ihi=0,jlo=0,jhi=0,h=0;
+    unsigned int nan_col=0;
     bool stagger=false,power=false,crop=false,logs=false;
     while(i+2<argc) {
         if(strcmp(argv[i],"-g")==0) {
@@ -36,6 +50,12 @@ int main(int argc,char **argv) {
             ups=atof(argv[i+1]);
             if(ups<=0||ups>32) {
                 fputs("Error in upsampling factor\n",stderr);
+                return 1;
+            }
+            i+=2;
+        } else if(strcmp(argv[i],"-n")==0) {
+            if(!read_hex_color(argv[i+1],nan_col)) {
+                fputs("NaN color should be six hex digits, RRGGBB\n",stderr);
                 return 1;
             }
             i+=2;
@@ -65,6 +85,7 @@ int main(int argc,char **argv) {
 
     // Read in the field and apply downsampling
     gp_matrix gp(argv[i]);
+    gp.nan_col=nan_col;
     while(h>0) {gp.half_downsample();h--;}
 
     // Apply cropping and the power transform if needed

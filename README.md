@@ -163,6 +163,11 @@ scheme using
 ```
 The two resulting images are shown below.
 
+With the `-n` option, **gpm_process** cleans with NaN rather than zero. NaN
+values are left out of the color range, and **bitmap_field** draws them in a
+separate color: black by default, or the hexadecimal color given with
+`-n RRGGBB`, such as `-n ffffff` for white.
+
 ![Two bitmap images made from the waves test file](http://math.lbl.gov/~chr/utils-gp/gt2.png)
 
 ### Making a contour

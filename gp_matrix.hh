@@ -39,6 +39,9 @@ class gp_matrix {
         float xsp;
         /** The reciprocal of the vertical grid spacing. */
         float ysp;
+        /** The color used for NaN values in bitmaps, as 0xRRGGBB. It is black
+         * by default. */
+        unsigned int nan_col;
         gp_matrix(const char* filename);
         gp_matrix(int m_,int n_);
         gp_matrix(gp_matrix& gp);
