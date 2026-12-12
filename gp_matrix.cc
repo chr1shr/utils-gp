@@ -45,7 +45,7 @@ gp_matrix::gp_matrix(const char *filename) {
     dy=(y[n-1]-*y)/(n-1);ysp=1/dy;
 
     // Clear the temporary memory
-    for(i=n;i>=0;i--) delete ft[i];
+    for(i=n;i>=0;i--) delete [] ft[i];
 }
 
 /** Initializes a gp_matrix class, setting up the memory with specific

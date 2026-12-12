@@ -157,7 +157,7 @@ void gp_palette::colorbar_vertical(const char* filename,int wid,int hei,double g
 
     // Output the PNG image and free memory
     gp_matrix_png_write(wid,hei,rowp,filename);
-    for(int j=0;j<hei;j++) delete rowp[j];
+    for(int j=0;j<hei;j++) delete [] rowp[j];
     delete [] rowp;
 #else
 
