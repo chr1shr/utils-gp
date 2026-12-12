@@ -175,8 +175,8 @@ void gp_matrix::set_spacings() {
 }
 
 /** Reads in data from a file in Gnuplot matrix binary format. If the
- * horizontal dimension of the file does not match the value of m, then an
- * error is given.
+ * dimensions of the file do not match the values of m and n, then an error is
+ * given.
  * \param[in] filename the file name to read. */
 void gp_matrix::read(const char *filename) {
     FILE *fp=gp_safe_fopen(filename,"rb");
@@ -197,6 +197,9 @@ void gp_matrix::read(const char *filename) {
         general_read(fpp,m,fp);
         yp++;fpp+=m;
     }
+
+    // Check that there are no further rows
+    if(fread(q,sizeof(float),1,fp)!=0) fatal_error("Size mismatch",6);
     fclose(fp);
 
     // Set spacings

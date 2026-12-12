@@ -74,7 +74,7 @@ UBSan or with small test programs; items in B were found by reading it.
   be finite, positive or plausible).
 - [x] **B19.** `gen_test` accepts sizes up to 65536, but `mn=m*n` overflows
   `int` above 46340.
-- [ ] **B20.** `read()` does not check that the file's row count matches `n`.
+- [x] **B20.** `read()` does not check that the file's row count matches `n`.
 - [ ] **B21.** `average`, `zero_project` and `l1_l2_norm` accumulate in
   `float`; use `double`.
 - [ ] **B22.** `field_lp_int`, and so `field_lp`, read out of bounds on grids
