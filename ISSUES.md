@@ -1,0 +1,122 @@
+# Known issues
+
+An audit of the C++ library, the tools, `pal_parse.pl` and the Python
+helpers (December 2026). Numbers are stable, so commits can refer to them.
+Items in A were confirmed by running the code with AddressSanitizer and
+UBSan or with small test programs; items in B were found by reading it.
+
+## A. Confirmed bugs
+
+- [ ] **A1.** `gpm_extrema` without `-c` reads one value past the end of the
+  field: the loop end is `fe=fp+fld.mn` with `fp=fld.f+1`.
+- [ ] **A2.** `delete` instead of `delete []` on arrays: in the file
+  constructor (`gp_matrix.cc`, temporary rows, so every tool) and in
+  `gp_palette::colorbar_vertical`.
+- [ ] **A3.** `l1_l2_norm` seeds the L1 sum with `*f` instead of `fabs(*f)`,
+  so the L1 norm is wrong when `f[0]<0`.
+- [ ] **A4.** `y_extrema` interpolates with the whole grid coordinate `xs`
+  instead of its fractional part, and seeds min and max with the
+  uninterpolated `f[i]`, skipping the interpolated value on row 0.
+- [ ] **A5.** The copy constructor `gp_matrix(gp_matrix&)` only allocates;
+  it copies no coordinates, values or spacings. There is no `operator=`, so
+  an implicit assignment would share pointers and free them twice. Nothing in
+  this repository or its known users copies a `gp_matrix`. *Behavior to be
+  decided.*
+- [ ] **A6.** `dx, dy, xsp, ysp` are left uninitialized by the `(m,n)`
+  constructor, the copy constructor and the coordinate-cropping constructor.
+  (`crop()` itself keeps valid spacings on a uniform grid.)
+- [ ] **A7.** The coordinate-cropping constructor reads past the coordinate
+  arrays when the range lies beyond the grid (`bisection_search` is called
+  with `lo=gp.m`), and gives a one-column field when the range lies before
+  it. Reversed ranges are not rejected.
+- [ ] **A8.** `bitmap_field -c` with `ilo>=ihi` (or `jlo>=jhi`, or `ilo>=m`)
+  makes `crop()` allocate a negative size and abort.
+- [ ] **A9.** A constant field (or `zlo==zhi`) gives `izra=inf`, so the
+  palette is evaluated at NaN, which is undefined behavior.
+- [ ] **A10.** NaN values, which `gpm_process -n` writes on purpose, make
+  `field_range` and the tools report `nan`, and are passed to the palette as
+  NaN (undefined behavior). *Decision: draw NaN in a separate color, black
+  by default, with an option to override it.*
+- [ ] **A11.** `output_bitmap_upsample` prints `zlo zhi` itself, so
+  `bitmap_field -u` prints the range twice, or prints it when a range was
+  given on the command line.
+- [ ] **A12.** `output_stepped` never frees its row buffer, and allocates
+  `max(2m+1,2n)` floats where `2m+1` are needed.
+- [ ] **A13.** Grids with one point in a direction give NaN spacings
+  (`gen_test 1`), and `output_stepped` reads `x[1]` and `y[1]` out of
+  bounds on them.
+
+## B. Bugs found by reading the code
+
+- [ ] **B14.** `gp_matrix_png_write` tests `!p` after
+  `png_create_info_struct` where it means `!info`.
+- [ ] **B15.** In `col_internal`, an equally spaced palette at `fv==1` takes
+  `k=n-1` and reads the stop after the last one (multiplied by zero, but out
+  of bounds if the last palette in the file is equally spaced). Clamp to
+  `n-2`.
+- [ ] **B16.** In `col_internal`, an unequally spaced palette whose last
+  position is below 1 lets `cp` reach the last stop and read past it; two
+  stops at the same position divide by zero. `pal_parse.pl` checks for
+  neither.
+- [ ] **B17.** `output_gnuplot` applies gamma inversely to `colorbar` and
+  `bitmap_field -g` (it gives P(t^(1/γ)), they give P(t^γ)), and
+  `output_text` ignores gamma for unequally spaced palettes. Latent, since
+  `gpp_info` never passes a gamma.
+- [ ] **B18.** The file constructor trusts the header's `m` (not checked to
+  be finite, positive or plausible).
+- [ ] **B19.** `gen_test` accepts sizes up to 65536, but `mn=m*n` overflows
+  `int` above 46340.
+- [ ] **B20.** `read()` does not check that the file's row count matches `n`.
+- [ ] **B21.** `average`, `zero_project` and `l1_l2_norm` accumulate in
+  `float`; use `double`.
+- [ ] **B22.** `field_lp_int`, and so `field_lp`, read out of bounds on grids
+  with one point in a direction (it clamps `i` to `m-2`).
+
+## C. Cleanup
+
+- [ ] **C1.** `pal_parse.pl`: passes the long name as `sname` and the short
+  name as `lname` (`gp_list_palettes` swaps them back); dead `die "$@"`; no
+  `use strict`; no validation of positions (increasing, 0 to 1, distinct),
+  RGB range, at least two stops, or unique short names.
+- [ ] **C2.** Dead code: `gp_matrix_bitmap_colorbar` is declared but never
+  defined; `gpm_test.cc` is not built or cleaned (delete it, or make it a
+  `make test` smoke target); the first `args=` in `gpbbox.py`.
+- [ ] **C3.** Duplication: the two `output_contours`/`trace_path` pairs (merge
+  with a possibly-NULL `phi`); the two `circle_average`s; `ds_row_set`/
+  `ds_row_add`; the phi-masking logic in `gpm_process` and `gpm_extrema`;
+  `gpm_extrema`'s own min/max loop; `gpm_metrics` recomputing `dx, dy`.
+- [ ] **C4.** Encapsulation: `s` (contour scratch space) is public;
+  `fatal_error` could be a free function; `logarithm()` hard-codes
+  `bitmap_field:` in its messages and calls `exit` itself.
+- [ ] **C5.** `-Wshadow`: parameters of `circle_average`, `dis` and
+  `ds_row_*` shadow members.
+- [ ] **C6.** Tool consistency: some errors go to stdout ("unrecognized
+  option" in `gpm_process`/`gpm_extrema`, "No PNG support", which also exits
+  with status 0); mixed exit codes (2 vs 1); variables named `std`;
+  `output_text` does not accept `-` for stdout or use `gp_safe_fopen`;
+  `bitmap_field -u` is parsed with `atof`, and `-s` without `-u` is silently
+  ignored.
+- [ ] **C7.** Comments: typos ("horitzontal", "numbe", "paletter",
+  "extramal", "valuesgq", "slighty"); `/*` instead of `/**` on `x_transect`
+  and `y_extrema`; stale comments (`power()` says negatives become zero;
+  "Close file"; "output contours" in `output_text`; "-p option ... exponent"
+  in `bitmap_field`; `\param filename` that should be `fp`); `bitmap_field
+  -l` is undocumented in the README.
+- [ ] **C8.** `output_contours` skips out-of-range heights only when `hc>2`;
+  presumably `hc>1` was meant.
+- [ ] **C9.** Unused includes (`<limits>`, `<cstring>`, `<cmath>`) in
+  several tools.
+- [ ] **C10.** Makefile: the nine identical executable rules could be one
+  static pattern rule; executables are compiled without `png_iflags`, so
+  `gp_palette` is defined differently in different translation units
+  (harmless in practice).
+- [ ] **C11.** `gpbbox.py` does not check that `pdftoppm` and `convert`
+  succeeded, and does not need ImageMagick: `pdftoppm` without `-png`
+  writes PPM directly.
+
+## Decisions
+
+- NaN cells are drawn in a separate color: black by default, overridable
+  (A10).
+- `gpm_process` projecting to zero mean before cleaning is intended.
+- The copy constructor (A5) is pending review.
