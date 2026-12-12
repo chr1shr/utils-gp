@@ -665,10 +665,11 @@ void gp_matrix::half_downsample() {
     }
 
     // Replace the field with the downsampled values and update the grid
-    // dimensions
+    // dimensions and spacings. A direction reduced to a single point gets zero
+    // spacing, as elsewhere.
     delete [] f;f=f2;
     m=m2;n=n2;mn=mn2;
-    dx*=2;dy*=2;xsp*=0.5;ysp*=0.5;
+    set_spacings();
 }
 
 /** Sets or adds to a row in the downsampled grid.

@@ -177,8 +177,9 @@ the analyzer; D9–D13 are cleanup.
   infinite range given explicitly is a fatal error; and the scale is
   computed in double precision, so that a finite range wider than the
   largest float, such as -3e38 to 3e38, also works.*
-- [ ] **D8.** `half_downsample` of a direction with two points leaves one
-  point with a nonzero spacing, against the convention of A13.
+- [x] **D8.** `half_downsample` of a direction with two points leaves one
+  point with a nonzero spacing, against the convention of A13. *Fixed: the
+  spacings are recomputed with `set_spacings`.*
 - [ ] **D9.** The constructors leave the contour scratch pointer `s`
   uninitialized (harmless today, since `contours` sets it before use).
 - [ ] **D10.** `gp_matrix(const char*)` is not `explicit`, so a string
