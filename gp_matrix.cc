@@ -581,10 +581,10 @@ void gp_matrix::contours(float *hm,int hc,gp_matrix *phi,FILE *fp) {
     s=new int[mn];
     int i,j,l;
 
-    // If multiple fields are requested, then compute the field limits to skip
-    // unused cases
+    // If multiple contours are requested, then compute the field limits to
+    // skip any that lie outside them
     float zlo,zhi;
-    if(hc>2) field_range(zlo,zhi);
+    if(hc>1) field_range(zlo,zhi);
     else {zhi=std::numeric_limits<float>::max();zlo=-zhi;}
 
     // Loop over the required contours

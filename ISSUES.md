@@ -122,7 +122,7 @@ UBSan or with small test programs; items in B were found by reading it.
   "Close file"; "output contours" in `output_text`; "-p option ... exponent"
   in `bitmap_field`; `\param filename` that should be `fp`); `bitmap_field
   -l` is undocumented in the README. *Fixed.*
-- [ ] **C8.** `output_contours` skips out-of-range heights only when `hc>2`;
+- [x] **C8.** `output_contours` skips out-of-range heights only when `hc>2`;
   presumably `hc>1` was meant.
 - [ ] **C9.** Unused includes (`<limits>`, `<cstring>`, `<cmath>`) in
   several tools.
