@@ -157,9 +157,11 @@ Processing order: downsample, then crop, then gamma, then render.
 ### gpp_info: palette information
 ```
 ./gpp_info list             # list palettes (short and long names)
-./gpp_info gnu <palette>    # print a Gnuplot "set palette defined (...)" command
-./gpp_info txt <palette>    # print the color stops as "pos R G B"
+./gpp_info gnu <palette> [gamma]  # print a Gnuplot "set palette defined (...)" command
+./gpp_info txt <palette> [gamma]  # print the color stops as "pos R G B"
 ```
+With a gamma, each stop at s is placed at s^(1/gamma), so that position t
+shows the palette's color at t^gamma, as in `colorbar` and `bitmap_field -g`.
 
 ### output_text: matrix to plain text
 ```

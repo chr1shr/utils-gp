@@ -131,6 +131,9 @@ palettes. The following command will list the available palettes:
 ```Shell
 ./gpp_info list
 ```
+The command `./gpp_info gnu <palette>` prints a Gnuplot `set palette` command
+for a palette, and `./gpp_info txt <palette>` prints its color stops. Both
+take an optional gamma, which matches the `-g` option of **bitmap_field**.
 Each palette can be referenced by its three-letter code or full name. A
 horizontal color bar for the "heat" palette can be created with the command
 ```Shell
