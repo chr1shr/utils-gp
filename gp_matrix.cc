@@ -67,6 +67,12 @@ gp_matrix::gp_matrix(gp_matrix &gp) {
  * \param[in] (ymin,ymax) the y range to crop to. */
 gp_matrix::gp_matrix(gp_matrix &gp,float xmin,float xmax,float ymin,float ymax) {
 
+    // Check that the ranges are in order and overlap the grid; otherwise the
+    // searches below would start past the end of the coordinate arrays
+    if(!(xmin<=xmax&&ymin<=ymax)) fatal_error("Crop range is reversed or invalid",1);
+    if(xmin>gp.x[gp.m-1]||xmax<*gp.x||ymin>gp.y[gp.n-1]||ymax<*gp.y)
+        fatal_error("Crop range lies outside the grid",1);
+
     // Find indices
     int ai=bisection_search(gp.x,xmin,0,gp.m-1),
         bi=bisection_search(gp.x,xmax,ai,gp.m-1),

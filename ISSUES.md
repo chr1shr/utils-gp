@@ -28,7 +28,7 @@ UBSan or with small test programs; items in B were found by reading it.
   cropping constructor and `crop()` compute them from the coordinates; the
   `(m,n)` and copy constructors set them to zero until coordinates are set.
   Whether the copy constructor should copy them is part of A5.*
-- [ ] **A7.** The coordinate-cropping constructor reads past the coordinate
+- [x] **A7.** The coordinate-cropping constructor reads past the coordinate
   arrays when the range lies beyond the grid (`bisection_search` is called
   with `lo=gp.m`), and gives a one-column field when the range lies before
   it. Reversed ranges are not rejected.
