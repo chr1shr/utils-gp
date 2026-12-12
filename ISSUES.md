@@ -157,9 +157,10 @@ the analyzer; D9–D13 are cleanup.
   constructor does (B18): a NaN or out-of-range header gives undefined
   behavior in the float-to-int conversion. *Fixed: the header is compared with
   `float(m)` directly.*
-- [ ] **D4.** `gpfig.py` looks for `\image{...}` files relative to the
+- [x] **D4.** `gpfig.py` looks for `\image{...}` files relative to the
   current directory, but Gnuplot runs in the figure's directory, so running
-  it on `figs/a.gnuplot` from the parent directory fails.
+  it on `figs/a.gnuplot` from the parent directory fails. *Fixed: images
+  are looked up in the figure's directory.*
 - [ ] **D5.** `output_bitmap_upsample` does not check `ups>=1` (the analyzer
   finds a double free of the row buffers when `ups<=0`), and staggered
   upsampling of a grid with `m<2` or `n<2` makes a zero-width image that

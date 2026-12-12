@@ -61,13 +61,14 @@ def main():
     if not os.path.exists(gp): fail("'%s' not found"%gp)
     stem=gp[:-8]
     tex,box=stem+'.tex',stem+'.gpbox'
+    # Gnuplot runs in the figure's directory, so image names are relative to it
+    d=os.path.dirname(gp) or '.'
 
     # Draw the figure here rather than leaving it to the caller. The box
     # file is appended to as the panels are drawn, so a stale one from an
     # earlier run would silently carry panels that no longer exist.
     if run:
         if os.path.exists(box): os.remove(box)
-        d=os.path.dirname(gp) or '.'
         try:
             r=subprocess.run(['gnuplot',os.path.basename(gp)],cwd=d,
                              capture_output=True,text=True)
@@ -152,10 +153,11 @@ def main():
         if name in seen:
             fail("image '%s' is placed twice; each needs its own name"%name)
         seen.add(name)
-        img=name if os.path.exists(name) else name+'.png'
+        base=os.path.join(d,name)
+        img=base if os.path.exists(base) else base+'.png'
         if not os.path.exists(img):
             fail("image '%s' not found (looked for '%s' and '%s.png').\n"
-                 "       Has bitmap_field been run?"%(name,name,name))
+                 "       Has bitmap_field been run?"%(name,base,base))
         w,h=png_size(img)
         x0,x1=x0*sx,x1*sx
         y0,y1=y0*sy,y1*sy
