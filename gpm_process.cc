@@ -37,7 +37,7 @@ int main(int argc,char **argv) {
         else if(strcmp("-p",*ap)==0) project=true;
         else if(strcmp("-r",*ap)==0) reverse=true;
         else if(strcmp("-k",*ap)==0) {
-            if(ap+4>=ape) syntax_error(); // Possibly slighty dodgy
+            if(ap+4>=ape) syntax_error();
             x0=gp_arg_double(*(++ap));x1=gp_arg_double(*(++ap));
             y0=gp_arg_double(*(++ap));y1=gp_arg_double(*(++ap));
             crop=true;

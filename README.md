@@ -154,6 +154,12 @@ input field. By default the utility stretches the color range to exactly match
 the range of the input data. However, two additional arguments can be provided
 to the utility to provide the minimum and maximum of the range.
 
+The values can be transformed before they are colored: `-g <gamma>` raises
+each value to a power, keeping its sign, and `-l` takes the natural logarithm,
+which suits positive fields with a long tail. A range given on the command
+line is in the transformed units. Run **bitmap_field** without arguments to
+see all of its options.
+
 In addition the waves test field can be clipped by the superellipse field
 using the command
 ```Shell

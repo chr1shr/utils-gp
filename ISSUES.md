@@ -116,12 +116,12 @@ UBSan or with small test programs; items in B were found by reading it.
   stderr with status 1; `output_text` accepts `-`; numeric arguments are read
   with `gp_arg_int` and `gp_arg_double`, which reject anything that is not
   entirely a number; `-s` without `-u` gives a warning.*
-- [ ] **C7.** Comments: typos ("horitzontal", "numbe", "paletter",
+- [x] **C7.** Comments: typos ("horitzontal", "numbe", "paletter",
   "extramal", "valuesgq", "slighty"); ~~`/*` instead of `/**` on `x_transect`
   and `y_extrema`~~ (fixed with A4 and B22); stale comments (`power()` says negatives become zero;
   "Close file"; "output contours" in `output_text`; "-p option ... exponent"
   in `bitmap_field`; `\param filename` that should be `fp`); `bitmap_field
-  -l` is undocumented in the README.
+  -l` is undocumented in the README. *Fixed.*
 - [ ] **C8.** `output_contours` skips out-of-range heights only when `hc>2`;
   presumably `hc>1` was meant.
 - [ ] **C9.** Unused includes (`<limits>`, `<cstring>`, `<cmath>`) in

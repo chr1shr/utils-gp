@@ -207,8 +207,8 @@ void gp_matrix::read(const char *filename) {
     set_spacings();
 }
 
-/** Transforms the field by taking the power of each value to a given exponent.
- * If the field value is negative, it is set to zero.
+/** Transforms the field by taking the power of each value to a given exponent,
+ * keeping its sign: a negative value v becomes -|v|^gamma.
  * \param[in] gamma the exponent to use. */
 void gp_matrix::power(float gamma) {
     for(float *fp=f,*fe=f+mn;fp<fe;fp++) *fp=*fp<0?-pow(-*fp,gamma):pow(*fp,gamma);
@@ -235,7 +235,7 @@ void gp_matrix::logarithm() {
 }
 
 /** Crops the field values to a smaller rectangle.
- * \param[in] (ilo,ihi) the horitzontal indices to crop at (lower inclusive,
+ * \param[in] (ilo,ihi) the horizontal indices to crop at (lower inclusive,
  *                      upper exclusive).
  * \param[in] (jlo,jhi) the vertical indices to crop at (lower inclusive, upper
  *                      exclusive). */
@@ -606,7 +606,7 @@ void gp_matrix::contours(float *hm,int hc,gp_matrix *phi,FILE *fp) {
         }
     }
 
-    // Close file and free dynamically allocated memory
+    // Free the indicator array
     delete [] s;
 }
 
@@ -631,8 +631,8 @@ void gp_matrix::block_indicators(float h) {
     }
 }
 
-/** Downsamples the field by a factor of two, dealing with cases when the grid
- * has both an odd and even numbe of gridpoints in each dimension. */
+/** Downsamples the field by a factor of two, handling both odd and even
+ * numbers of grid points in each dimension. */
 void gp_matrix::half_downsample() {
     int j2,m2=(m+1)>>1,n2=(n+1)>>1,mn2=m2*n2;
 

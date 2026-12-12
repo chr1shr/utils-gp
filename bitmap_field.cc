@@ -32,7 +32,7 @@ int main(int argc,char **argv) {
     // Check for sufficient command-line arguments
     if(argc<3) syntax_message();
 
-    // Check for the -p option and if present read the exponent
+    // Process the command-line options
     float gamma=1.;int ups=1,i=1,p_ind=0,ilo=0,ihi=0,jlo=0,jhi=0,h=0;
     unsigned int nan_col=0;
     bool stagger=false,power=false,crop=false,logs=false;

@@ -128,7 +128,7 @@ class gp_matrix {
         void output_bitmap(const char* filename,float zlo,float zhi,int p_ind=0);
         /** Outputs a color bitmap of the field information in PNG format, with
          * one pixel corresponding to each field value. The range of the color
-         * paletter is automatically calculated based on the minimum and
+         * palette is automatically calculated based on the minimum and
          * maximum field values.
          * \param[in] filename the name of the file to write to. */
         inline void output_bitmap(const char* filename,int p_ind=0) {
