@@ -47,7 +47,7 @@ class gp_matrix {
         /** The color used for NaN values in bitmaps, as 0xRRGGBB. It is black
          * by default. */
         unsigned int nan_col;
-        gp_matrix(const char* filename);
+        explicit gp_matrix(const char* filename);
         gp_matrix(int m_,int n_);
         gp_matrix(const gp_matrix &gp);
         gp_matrix(gp_matrix &gp,float xmin,float xmax,float ymin,float ymax);

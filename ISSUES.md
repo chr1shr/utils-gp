@@ -183,8 +183,8 @@ the analyzer; D9–D13 are cleanup.
 - [x] **D9.** The constructors leave the contour scratch pointer `s`
   uninitialized (harmless today, since `contours` sets it before use).
   *Fixed: it is NULL except while contours are traced.*
-- [ ] **D10.** `gp_matrix(const char*)` is not `explicit`, so a string
-  converts implicitly to a matrix read from that file.
+- [x] **D10.** `gp_matrix(const char*)` is not `explicit`, so a string
+  converts implicitly to a matrix read from that file. *Fixed.*
 - [ ] **D11.** `gp_palette::scale_and_clip` modifies its argument through a
   reference, which `col()` then does not use.
 - [x] **D12.** Dead store in `output_bitmap_upsample` (`j=sta`, overwritten
