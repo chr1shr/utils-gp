@@ -185,8 +185,9 @@ the analyzer; D9–D13 are cleanup.
   *Fixed: it is NULL except while contours are traced.*
 - [x] **D10.** `gp_matrix(const char*)` is not `explicit`, so a string
   converts implicitly to a matrix read from that file. *Fixed.*
-- [ ] **D11.** `gp_palette::scale_and_clip` modifies its argument through a
-  reference, which `col()` then does not use.
+- [x] **D11.** `gp_palette::scale_and_clip` modifies its argument through a
+  reference, which is misleading, although `col()` passes it a copy.
+  *Fixed: it takes its argument by value.*
 - [x] **D12.** Dead store in `output_bitmap_upsample` (`j=sta`, overwritten
   before use). *Fixed.*
 - [ ] **D13.** cppcheck style items: pointer arguments and locals that could

@@ -38,10 +38,12 @@ class gp_palette {
         }
         /** Scales a scalar for the palette and clips it to [0,1]. A NaN
          * gives 0, so that it cannot reach the integer conversion in
-         * col_internal. */
-        inline float scale_and_clip(float &fv) {
-            fv=(1/255.)*(fv*256-0.5);
-            return fv>0?(fv<1?fv:1):0;
+         * col_internal.
+         * \param[in] fv the scalar.
+         * \return The scaled and clipped value. */
+        inline float scale_and_clip(float fv) {
+            float sv=(1/255.)*(fv*256-0.5);
+            return sv>0?(sv<1?sv:1):0;
         }
         /** Computes an (R,G,B) color from a scalar input.
          * \param[in] fv the scalar.
