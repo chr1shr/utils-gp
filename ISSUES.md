@@ -134,6 +134,49 @@ UBSan or with small test programs; items in B were found by reading it.
   succeeded, and does not need ImageMagick: `pdftoppm` without `-png`
   writes PPM directly.
 
+## D. Second audit
+
+A second pass (December 2026) with the Clang static analyzer, cppcheck,
+AddressSanitizer runs over many grid sizes, and fuzzed input files. D1–D4
+were confirmed by running the code; D5–D8 were found by reading it or by
+the analyzer; D9–D13 are cleanup.
+
+- [ ] **D1.** A file that ends partway through a row is accepted: the
+  partial row is dropped and the field silently has fewer rows (a 12×12
+  file cut to 600 bytes reads as 12×10, exit status 0).
+- [ ] **D2.** Write errors are ignored: no `fwrite`, `fprintf` or `fclose`
+  result is checked, so `gpm_process`, `make_contour`, `output_text` and
+  `gen_test` exit with status 0 after a failed or partial write (e.g. a
+  full disk). Only the PNG writer reports the error.
+- [ ] **D3.** `read()` does not validate the size header as the file
+  constructor does (B18): a NaN or out-of-range header gives undefined
+  behavior in the float-to-int conversion.
+- [ ] **D4.** `gpfig.py` looks for `\image{...}` files relative to the
+  current directory, but Gnuplot runs in the figure's directory, so running
+  it on `figs/a.gnuplot` from the parent directory fails.
+- [ ] **D5.** `output_bitmap_upsample` does not check `ups>=1` (the analyzer
+  finds a double free of the row buffers when `ups<=0`), and staggered
+  upsampling of a grid with `m<2` or `n<2` makes a zero-width image that
+  libpng rejects with an unhelpful "setjmp error".
+- [ ] **D6.** `interval()`, used by `field_lp` and the transects, converts a
+  float to `int` before clamping, which is undefined for NaN or huge
+  coordinates.
+- [ ] **D7.** A field containing ±infinity gives an infinite color range,
+  which `gp_unit` treats like a zero-width range.
+- [ ] **D8.** `half_downsample` of a direction with two points leaves one
+  point with a nonzero spacing, against the convention of A13.
+- [ ] **D9.** The constructors leave the contour scratch pointer `s`
+  uninitialized (harmless today, since `contours` sets it before use).
+- [ ] **D10.** `gp_matrix(const char*)` is not `explicit`, so a string
+  converts implicitly to a matrix read from that file.
+- [ ] **D11.** `gp_palette::scale_and_clip` modifies its argument through a
+  reference, which `col()` then does not use.
+- [ ] **D12.** Dead store in `output_bitmap_upsample` (`j=sta`, overwritten
+  before use).
+- [ ] **D13.** cppcheck style items: pointer arguments and locals that could
+  be `const`, helpers that could be `static`, variables whose scope could
+  be reduced.
+
 ## Decisions
 
 - NaN cells are drawn in a separate color: black by default, overridable
