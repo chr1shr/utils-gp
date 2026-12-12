@@ -51,18 +51,25 @@ void gp_palette::col_internal(float fv,float &re,float &gr,float &bl) {
     if(equal) {
 
         // For an equally-spaced palette, use an integer conversion to
-        // determine which interval the value is in
+        // determine which interval the value is in. The top end, fv=1, is
+        // placed at the end of the last interval rather than the start of an
+        // interval beyond it.
         int k=static_cast<int>(fv*(n-1));
-        if(k<0) k=0;else if(k>(n-1)) k=n-1;
+        if(k<0) k=0;else if(k>n-2) k=n-2;
         fv=fv*(n-1)-k;
         cp=c+3*k;cp2=cp+3;
     } else {
 
         // For an unequally-spaced palette, step through the spacings to find
-        // which interval the value is in
+        // which interval the value is in, stopping at the last interval.
+        // Values outside the stops' positions take the color of the nearest
+        // end, and an interval of zero width, which can only be chosen at
+        // the start, gives the color at its end.
         cp=c;
-        while(cp<c+4*(n-1)&&fv>cp[7]) cp+=4;
-        fv=(fv-cp[3])/(cp[7]-cp[3]);
+        while(cp<c+4*(n-2)&&fv>cp[7]) cp+=4;
+        float w=cp[7]-cp[3];
+        fv=w>0?(fv-cp[3])/w:1;
+        if(fv<0) fv=0;else if(fv>1) fv=1;
         cp2=cp+4;
     }
 

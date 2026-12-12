@@ -58,7 +58,7 @@ UBSan or with small test programs; items in B were found by reading it.
 
 - [ ] **B14.** `gp_matrix_png_write` tests `!p` after
   `png_create_info_struct` where it means `!info`.
-- [ ] **B15.** In `col_internal`, an equally spaced palette at `fv==1` takes
+- [x] **B15.** In `col_internal`, an equally spaced palette at `fv==1` takes
   `k=n-1` and reads the stop after the last one (multiplied by zero, but out
   of bounds if the last palette in the file is equally spaced). Clamp to
   `n-2`.
