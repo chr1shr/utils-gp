@@ -24,6 +24,7 @@ int main(int argc,char **argv) {
     if(strcmp(argv[1],"list")==0) {
         if(argc!=2) syntax_message();
         gp_list_palettes(stdout);
+        gp_safe_fclose(stdout);
         return 0;
     }
 
@@ -55,4 +56,5 @@ int main(int argc,char **argv) {
     // Output the palette in the requested format
     gnu?gp_pals[p_ind].output_gnuplot(stdout,gamma)
        :gp_pals[p_ind].output_text(stdout,gamma);
+    gp_safe_fclose(stdout);
 }

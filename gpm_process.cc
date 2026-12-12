@@ -74,7 +74,6 @@ int main(int argc,char **argv) {
     bool to_stdout=strcmp(*ap,"-")==0;
     FILE *fp=to_stdout?stdout:gp_safe_fopen(*ap,"wb");
     stepped?out->output_stepped(fp):out->output(fp);
-    if(to_stdout) fflush(stdout);
-    else fclose(fp);
+    gp_safe_fclose(fp);
     if(crop) delete out;
 }

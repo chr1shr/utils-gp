@@ -146,10 +146,13 @@ the analyzer; D9–D13 are cleanup.
   file cut to 600 bytes reads as 12×10, exit status 0). *Fixed: this is a
   fatal error. A file cut exactly at the end of a row is still a valid
   matrix and can't be detected.*
-- [ ] **D2.** Write errors are ignored: no `fwrite`, `fprintf` or `fclose`
+- [x] **D2.** Write errors are ignored: no `fwrite`, `fprintf` or `fclose`
   result is checked, so `gpm_process`, `make_contour`, `output_text` and
   `gen_test` exit with status 0 after a failed or partial write (e.g. a
-  full disk). Only the PNG writer reports the error.
+  full disk). Only the PNG writer reports the error. *Fixed: output files
+  and standard output are finished with the new `gp_safe_fclose`, which
+  checks the stream's error flag and the result of `fclose`/`fflush`, and
+  exits with status 1 on failure.*
 - [x] **D3.** `read()` does not validate the size header as the file
   constructor does (B18): a NaN or out-of-range header gives undefined
   behavior in the float-to-int conversion. *Fixed: the header is compared with

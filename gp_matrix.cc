@@ -961,3 +961,17 @@ FILE* gp_safe_fopen(const char *filename,const char *mode) {
     }
     return fp;
 }
+
+/** Finishes writing to a file and closes it, checking that every write
+ * succeeded. Standard output is flushed but not closed. Since a stream's
+ * error flag stays set, this catches any failed write since it was opened.
+ * \param[in] fp the file handle to close. */
+void gp_safe_fclose(FILE *fp) {
+    bool err=ferror(fp)!=0;
+    if(fp==stdout) err=fflush(fp)!=0||err;
+    else err=fclose(fp)!=0||err;
+    if(err) {
+        fputs("Error writing output\n",stderr);
+        exit(1);
+    }
+}

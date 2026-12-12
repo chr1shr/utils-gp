@@ -49,7 +49,6 @@ int main(int argc,char **argv) {
         gp_matrix phi(argv[2]);
         gp.output_contours(hm,hc,phi,fp);
     } else gp.output_contours(hm,hc,fp);
-    if(to_stdout) fflush(stdout);
-    else fclose(fp);
+    gp_safe_fclose(fp);
     delete [] hm;
 }

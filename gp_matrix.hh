@@ -6,6 +6,7 @@
 #include <cmath>
 
 FILE* gp_safe_fopen(const char *filename,const char *mode);
+void gp_safe_fclose(FILE *fp);
 int gp_arg_int(const char *str);
 double gp_arg_double(const char *str);
 
@@ -73,7 +74,7 @@ class gp_matrix {
         inline void output(const char* filename) {
             FILE *fp=gp_safe_fopen(filename,"wb");
             output(fp);
-            fclose(fp);
+            gp_safe_fclose(fp);
         }
         void output(FILE *fp=stdout);
         /** Outputs a double-resolution file where each grid point is converted into
@@ -82,7 +83,7 @@ class gp_matrix {
         inline void output_stepped(const char *filename) {
             FILE *fp=gp_safe_fopen(filename,"wb");
             output_stepped(fp);
-            fclose(fp);
+            gp_safe_fclose(fp);
         }
         void output_stepped(FILE *fp=stdout);
         /** Outputs the contours of the field, tracing out each contour as a
@@ -93,7 +94,7 @@ class gp_matrix {
         inline void output_contours(float *hm,int hc,const char *filename) {
             FILE *fp=gp_safe_fopen(filename,"w");
             output_contours(hm,hc,fp);
-            fclose(fp);
+            gp_safe_fclose(fp);
         }
         /** Outputs the contours of the field, tracing out each contour as a
          * contiguous line for plotting in Gnuplot.
@@ -113,7 +114,7 @@ class gp_matrix {
         inline void output_contours(float *hm,int hc,gp_matrix &phi,const char *filename) {
             FILE *fp=gp_safe_fopen(filename,"w");
             output_contours(hm,hc,phi,fp);
-            fclose(fp);
+            gp_safe_fclose(fp);
         }
         /** Outputs the contours of the field, tracing out each contour as a
          * contiguous line for plotting in Gnuplot, and removing parts of the

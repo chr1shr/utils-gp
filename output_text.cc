@@ -28,6 +28,5 @@ int main(int argc,char **argv) {
         }
         fprintf(fp,"%g\n",gp.f[gp.m-1+gp.m*j]);
     }
-    if(to_stdout) fflush(stdout);
-    else fclose(fp);
+    gp_safe_fclose(fp);
 }
