@@ -165,7 +165,7 @@ shows the palette's color at t^gamma, as in `colorbar` and `bitmap_field -g`.
 
 ### output_text: matrix to plain text
 ```
-./output_text <in_file> <out_file>
+./output_text <in_file> <out_file|->
 ```
 Writes the field values only (one grid row per line, no coordinates), which
 suits Gnuplot's `matrix` (non-binary) mode or other tools.
