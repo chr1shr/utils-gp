@@ -72,7 +72,7 @@ On a Mac using GCC 15 installed via [MacPorts](http://www.macports.org), type
 ```Shell
 cp config/config.mk.mac_mp ../config.mk
 ```
-On a Mac using GCC installed via [Homebrew](http://brew.sh), type
+On a Mac using GCC 16 installed via [Homebrew](https://brew.sh), type
 ```Shell
 cp config/config.mk.mac_hb ../config.mk
 ```
