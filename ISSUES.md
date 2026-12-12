@@ -7,7 +7,7 @@ UBSan or with small test programs; items in B were found by reading it.
 
 ## A. Confirmed bugs
 
-- [ ] **A1.** `gpm_extrema` without `-c` reads one value past the end of the
+- [x] **A1.** `gpm_extrema` without `-c` reads one value past the end of the
   field: the loop end is `fe=fp+fld.mn` with `fp=fld.f+1`.
 - [ ] **A2.** `delete` instead of `delete []` on arrays: in the file
   constructor (`gp_matrix.cc`, temporary rows, so every tool) and in

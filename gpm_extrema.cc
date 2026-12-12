@@ -23,7 +23,7 @@ int main(int argc,char **argv) {
     }
     bool reverse=false;
     char **ap,**ape=argv+argc-1,*clean=NULL;
-    float vmin,vmax;
+    float vmin=0,vmax=0;
 
     // Process command-line options
     for(ap=argv+1;ap<ape;ap++) {
@@ -89,7 +89,7 @@ int main(int argc,char **argv) {
         }
     } else {
         vmin=vmax=fld.f[0];
-        for(float *fp=fld.f+1,*fe=fp+fld.mn;fp<fe;fp++) {
+        for(float *fp=fld.f+1,*fe=fld.f+fld.mn;fp<fe;fp++) {
             if(*fp<vmin) {vmin=*fp;}
             else if(*fp>vmax) vmax=*fp;
         }
