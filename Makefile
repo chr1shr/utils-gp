@@ -25,32 +25,11 @@ libgpmtx.a: $(objs)
 	rm -f libgpmtx.a
 	ar rs libgpmtx.a $^
 
-output_text: output_text.cc libgpmtx.a
-	$(cxx) $(cflags) -o $@ $< -L. -lgpmtx $(png_lflags)
-
-gen_test: gen_test.cc libgpmtx.a
-	$(cxx) $(cflags) -o $@ $< -L. -lgpmtx $(png_lflags)
-
-gpm_process: gpm_process.cc libgpmtx.a
-	$(cxx) $(cflags) -o $@ $< -L. -lgpmtx $(png_lflags)
-
-gpm_metrics: gpm_metrics.cc libgpmtx.a
-	$(cxx) $(cflags) -o $@ $< -L. -lgpmtx $(png_lflags)
-
-gpp_info: gpp_info.cc libgpmtx.a
-	$(cxx) $(cflags) -o $@ $< -L. -lgpmtx $(png_lflags)
-
-gpm_extrema: gpm_extrema.cc libgpmtx.a
-	$(cxx) $(cflags) -o $@ $< -L. -lgpmtx $(png_lflags)
-
-make_contour: make_contour.cc libgpmtx.a
-	$(cxx) $(cflags) -o $@ $< -L. -lgpmtx $(png_lflags)
-
-bitmap_field: bitmap_field.cc libgpmtx.a
-	$(cxx) $(cflags) -o $@ $< -L. -lgpmtx $(png_lflags)
-
-colorbar: colorbar.cc libgpmtx.a
-	$(cxx) $(cflags) -o $@ $< -L. -lgpmtx $(png_lflags)
+# Every executable is built from its own source file and the library. The
+# PNG flags are included so that the palette class is defined the same way as
+# in the library.
+$(execs): %: %.cc libgpmtx.a
+	$(cxx) $(cflags) $(png_iflags) -o $@ $< -L. -lgpmtx $(png_lflags)
 
 %.o: %.cc
 	$(cxx) $(cflags) $(png_iflags) -c $<

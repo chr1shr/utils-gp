@@ -126,7 +126,7 @@ UBSan or with small test programs; items in B were found by reading it.
   presumably `hc>1` was meant.
 - [x] **C9.** Unused includes (`<limits>`, `<cstring>`, `<cmath>`) in
   several tools.
-- [ ] **C10.** Makefile: the nine identical executable rules could be one
+- [x] **C10.** Makefile: the nine identical executable rules could be one
   static pattern rule; executables are compiled without `png_iflags`, so
   `gp_palette` is defined differently in different translation units
   (harmless in practice).
