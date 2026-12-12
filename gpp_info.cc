@@ -1,7 +1,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <limits>
 
 #include "gp_matrix.hh"
 #include "gp_pal_defs.hh"

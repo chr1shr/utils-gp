@@ -124,7 +124,7 @@ UBSan or with small test programs; items in B were found by reading it.
   -l` is undocumented in the README. *Fixed.*
 - [x] **C8.** `output_contours` skips out-of-range heights only when `hc>2`;
   presumably `hc>1` was meant.
-- [ ] **C9.** Unused includes (`<limits>`, `<cstring>`, `<cmath>`) in
+- [x] **C9.** Unused includes (`<limits>`, `<cstring>`, `<cmath>`) in
   several tools.
 - [ ] **C10.** Makefile: the nine identical executable rules could be one
   static pattern rule; executables are compiled without `png_iflags`, so

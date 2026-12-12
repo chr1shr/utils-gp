@@ -1,5 +1,4 @@
 #include <cstdio>
-#include <cstdlib>
 #include <cmath>
 
 #include "gp_matrix.hh"
