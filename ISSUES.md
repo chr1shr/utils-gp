@@ -14,7 +14,7 @@ UBSan or with small test programs; items in B were found by reading it.
   `gp_palette::colorbar_vertical`.
 - [x] **A3.** `l1_l2_norm` seeds the L1 sum with `*f` instead of `fabs(*f)`,
   so the L1 norm is wrong when `f[0]<0`.
-- [ ] **A4.** `y_extrema` interpolates with the whole grid coordinate `xs`
+- [x] **A4.** `y_extrema` interpolates with the whole grid coordinate `xs`
   instead of its fractional part, and seeds min and max with the
   uninterpolated `f[i]`, skipping the interpolated value on row 0.
 - [ ] **A5.** The copy constructor `gp_matrix(gp_matrix&)` only allocates;

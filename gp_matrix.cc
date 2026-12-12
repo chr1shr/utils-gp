@@ -329,7 +329,7 @@ void gp_matrix::y_transect(float xs,float *yt) {
     }
 }
 
-/* Calculates the field extrema along a y-transect.
+/** Calculates the field extrema along a y-transect.
  * \param[in] xs the x position of the transect.
  * \param[out] (fmin,fmax) the minimum and maximum field values. */
 void gp_matrix::y_extrema(float xs,float &fmin,float &fmax) {
@@ -337,16 +337,16 @@ void gp_matrix::y_extrema(float xs,float &fmin,float &fmax) {
     // Determine which columns of the field to consider
     xs-=*x;xs*=xsp;
     int i=(int) xs;
-    if(i<0) i=0;else if(i>m-2) i=m-2;
+    if(i<0) i=0;else if(i>m-2) i=m-2;xs-=i;
 
-    // Determine the minimum and maximum of the field valuesgq
-    float *fp=f+i+m,fv;
-    fmin=fmax=f[i];
-    while(fp<f+mn) {
+    // Determine the minimum and maximum of the interpolated field values,
+    // starting from the bottom row
+    float *fp=f+i,fv;
+    fmin=fmax=*fp*(1-xs)+fp[1]*xs;
+    for(fp+=m;fp<f+mn;fp+=m) {
         fv=*fp*(1-xs)+fp[1]*xs;
         if(fv>fmax) fmax=fv;
         if(fv<fmin) fmin=fv;
-        fp+=m;
     }
 }
 
