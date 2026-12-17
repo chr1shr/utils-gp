@@ -257,6 +257,10 @@ before it, which is likely to be left over from an earlier run. The comments
 at the top of each function in the module describe all of the options,
 including `prepare` for shell commands to run before each frame, and
 `command` for frames that are drawn by a program instead of Gnuplot.
+`make_movie` encodes with H.265 by default; `codec=>"h264"` gives H.264,
+which more players support. The other options, such as `crf` and
+`framerate`, apply to both, but H.264 needs a `crf` about 5 lower than
+H.265 for the same quality.
 
 
 ## Contact

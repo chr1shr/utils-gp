@@ -306,16 +306,21 @@ sub render {
 # then deletes the frames directory if that worked.
 #   $odir   the frames directory.
 #   $movie  the movie file to write.
-# Options: framerate (default 30), preset (default "veryslow"), crf (default
+# Options: codec ("h265", the default, or "h264", which more players
+# support), framerate (default 30), preset (default "veryslow"), crf (default
 # 17), filter (an FFmpeg -vf filter; default none) and keep (if set, don't
-# delete the frames).
+# delete the frames). The two codecs' crf scales differ: H.264 needs a crf
+# about 5 lower than H.265 for the same quality.
+my %codecs=(h265=>['libx265','hvc1'],h264=>['libx264','avc1']);
 sub make_movie {
     my ($odir,$movie,%o)=@_;
+    my $c=$codecs{$o{codec}||'h265'}
+        or die "Unknown codec '$o{codec}'; use h264 or h265\n";
     my @vf=defined $o{filter}?('-vf',$o{filter}):();
     my @cmd=('ffmpeg','-framerate',$o{framerate}||30,'-y','-i',"$odir/fr_%4d.png",
-             '-preset',$o{preset}||'veryslow','-c:v','libx265',
+             '-preset',$o{preset}||'veryslow','-c:v',$$c[0],
              '-crf',defined $o{crf}?$o{crf}:17,'-pix_fmt','yuv420p',@vf,
-             '-tag:v','hvc1','-movflags','faststart',$movie);
+             '-tag:v',$$c[1],'-movflags','faststart',$movie);
     if(system(@cmd)!=0) {
         print STDERR "FFmpeg failed, so the frames in $odir are kept\n";
         return 0;
