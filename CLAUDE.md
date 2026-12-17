@@ -38,6 +38,7 @@ rendering movie frames.
 | `gp_matrix.hh/.cc` | The `gp_matrix` class: almost all of the library logic. |
 | `gp_palette.hh/.cc` | The `gp_palette` class: scalar → RGB conversion, colorbars and the libpng wrapper (`gp_matrix_png_write`). |
 | `palettes.txt` | Palette definitions written as plain text. **Edit this file to add or change palettes.** |
+| `GpMovie.pm` | Perl module that renders movie frames in parallel, one persistent Gnuplot session per worker. Used by the `gnuplot_movie.pl` scripts in sibling repositories (e.g. `../incrmt`, `../potts_rmt`), which load it from `$FindBin::Bin/../utils-gp`; keep its interface compatible with them. |
 | `pal_parse.pl` | Generates `gp_pal_defs.hh/.cc` from `palettes.txt` (the Makefile runs it automatically). |
 | `gp_pal_defs.hh/.cc` | **Generated and git-ignored; don't edit.** Defines `gp_pal_cols[]`, `gp_pals[]`, `gp_pal_index()` and `gp_list_palettes()`. |
 | `*.cc` (others) | One file per executable (see below). |

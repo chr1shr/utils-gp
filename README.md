@@ -231,6 +231,33 @@ plot 'waves_trim.bin' binary format='%float32%float32' using 1:2 with lines
 This relies on Gnuplot treating NaN as an invalid point, so it doesn't work
 with `set datafile missing NaN`, which would join the segments together.
 
+### Rendering movie frames in parallel
+**GpMovie.pm** is a Perl module for scripts that render the frames of a
+movie with Gnuplot, such as the `gnuplot_movie.pl` scripts in the simulation
+codes that use these utilities. A script in a sibling directory loads it with
+```Perl
+use FindBin;
+use lib "$FindBin::Bin/../utils-gp";
+use GpMovie;
+```
+The script supplies two functions: one that lists the input files of frame
+`k`, main file first, and one that returns the Gnuplot commands that draw it.
+Then
+```Perl
+GpMovie::render(files=>\&frame_files,gnuplot=>\&frame_script,workers=>4);
+GpMovie::make_movie($odir,"movie.mov");
+```
+renders the frames using four Gnuplot sessions, each one kept running and
+given its next frame as soon as it finishes the last, so that Gnuplot starts
+only once per worker. Frames that a running simulation writes in the meantime
+are picked up too, and with the `follow` option the module keeps waiting for
+new frames. A frame is rendered once the next one exists, or once its files
+have stopped changing. Rendering stops at a frame that is older than the one
+before it, which is likely to be left over from an earlier run. The comments
+at the top of each function in the module describe all of the options,
+including `prepare` for shell commands to run before each frame, and
+`command` for frames that are drawn by a program instead of Gnuplot.
+
 
 ## Contact
 For questions about the code, contact [Chris Rycroft](https://people.math.wisc.edu/~chr/).
