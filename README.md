@@ -249,18 +249,18 @@ GpMovie::make_movie($odir,"movie.mov");
 ```
 renders the frames using four Gnuplot sessions, each one kept running and
 given its next frame as soon as it finishes the last, so that Gnuplot starts
-only once per worker. Frames that a running simulation writes in the meantime
-are picked up too, and with the `follow` option the module keeps waiting for
-new frames. A frame is rendered once the next one exists, or once its files
-have stopped changing. Rendering stops at a frame that is older than the one
-before it, which is likely to be left over from an earlier run. The comments
+only once per worker. Frames that a running simulation writes in the
+meantime are picked up too. A frame is rendered once the next one exists, or
+once its files have stopped changing. Rendering stops at the first missing
+frame, or at a frame that is older than the one before it, which is likely
+to be left over from an earlier run. The comments
 at the top of each function in the module describe all of the options,
 including `prepare` for shell commands to run before each frame, and
 `command` for frames that are drawn by a program instead of Gnuplot.
 `make_movie` encodes with H.265 by default; `codec=>"h264"` gives H.264,
 which more players support. The other options, such as `crf` and
-`framerate`, apply to both, but H.264 needs a `crf` about 5 lower than
-H.265 for the same quality.
+`framerate`, apply to both. The default `crf` is 17 for H.265 and 12 for
+H.264, which give similar quality.
 
 
 ## Contact

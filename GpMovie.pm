@@ -72,14 +72,6 @@ sub read_header {
     return $s;
 }
 
-# Waits up to $secs seconds for a file to appear. Returns true if it exists.
-sub wait_for_file {
-    my ($f,$secs)=@_;
-    my $t0=time;
-    sleep 0.5 until -e $f || time-$t0>$secs;
-    return -e $f;
-}
-
 # Turns a shell command into a Gnuplot command that runs it
 sub gp_system {
     my $c=shift;
@@ -94,8 +86,7 @@ sub gp_system {
 # A frame is rendered once it is complete: when the next frame's main file
 # exists, or when the frame's files have not changed for "settle" seconds.
 # Rendering stops at the first frame whose main file is missing, or is older
-# than the previous frame's (so it is left over from an earlier run). With
-# "follow", it waits for such frames instead.
+# than the previous frame's (so it is left over from an earlier run).
 #
 # Options:
 #   files    => sub {my $k=shift; ...} returns the input files of frame $k.
@@ -115,7 +106,6 @@ sub gp_system {
 #   first    => the first frame (default 0).
 #   step     => the spacing between frames (default 1).
 #   last     => the last frame to render (default: no limit).
-#   follow   => if set, wait up to this many seconds for each new frame.
 #   settle   => seconds without changes after which a frame whose next frame
 #               doesn't exist yet counts as complete (default 2).
 #
@@ -132,17 +122,15 @@ sub render {
     my $nw=$o{workers}||physical_cores();
     my $step=$o{step}||1;
     my $last=$o{last};
-    my $follow=$o{follow};
     my $settle=defined $o{settle}?$o{settle}:2;
     my $mtime=sub {return (stat $_[0])[9];};
 
     my $sel=IO::Select->new;
-    my (%wk,%retried,@retry,$t_prev,$noted_wait);
+    my (%wk,%retried,@retry,$t_prev);
     my $k=$o{first}||0;
     my $more=1;
     my $n_done=0;
     my $t_start=time;
-    my $t_new=time;
     local $|=1;
 
     # Checks whether frame $k can be rendered. Returns "ready", "writing" (it
@@ -259,16 +247,13 @@ sub render {
             if($st eq "ready") {
                 $send->($w,$k);
                 $t_prev=$mtime->(($files->($k))[0]);
-                $k+=$step;$t_new=time;$noted_wait=0;
-            } elsif($st eq "writing" || ($follow && time-$t_new<$follow)) {
-                print "Waiting for frame $k\n" if time-$t_new>5 && !$noted_wait++;
+                $k+=$step;
+            } elsif($st eq "writing") {
                 last;
             } else {
                 if($st eq "stale") {
                     print "Stopping at frame $k, which is older than frame ",$k-$step,
                           " (left over from an earlier run?)\n";
-                } elsif($follow) {
-                    print "Stopping: no frame $k after waiting $follow s\n";
                 } elsif($file ne ($files->($k))[0]) {
                     print "Stopping at frame $k: $file is missing\n";
                 }
@@ -308,10 +293,10 @@ sub render {
 #   $movie  the movie file to write.
 # Options: codec ("h265", the default, or "h264", which more players
 # support), framerate (default 30), preset (default "veryslow"), crf (default
-# 17), filter (an FFmpeg -vf filter; default none) and keep (if set, don't
-# delete the frames). The two codecs' crf scales differ: H.264 needs a crf
-# about 5 lower than H.265 for the same quality.
-my %codecs=(h265=>['libx265','hvc1'],h264=>['libx264','avc1']);
+# 17 for H.265 and 12 for H.264, which give similar quality), filter (an
+# FFmpeg -vf filter; default none) and keep (if set, don't delete the
+# frames).
+my %codecs=(h265=>['libx265','hvc1',17],h264=>['libx264','avc1',12]);
 sub make_movie {
     my ($odir,$movie,%o)=@_;
     my $c=$codecs{$o{codec}||'h265'}
@@ -319,7 +304,7 @@ sub make_movie {
     my @vf=defined $o{filter}?('-vf',$o{filter}):();
     my @cmd=('ffmpeg','-framerate',$o{framerate}||30,'-y','-i',"$odir/fr_%4d.png",
              '-preset',$o{preset}||'veryslow','-c:v',$$c[0],
-             '-crf',defined $o{crf}?$o{crf}:17,'-pix_fmt','yuv420p',@vf,
+             '-crf',defined $o{crf}?$o{crf}:$$c[2],'-pix_fmt','yuv420p',@vf,
              '-tag:v',$$c[1],'-movflags','faststart',$movie);
     if(system(@cmd)!=0) {
         print STDERR "FFmpeg failed, so the frames in $odir are kept\n";
