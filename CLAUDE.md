@@ -39,6 +39,7 @@ rendering movie frames.
 | `gp_palette.hh/.cc` | The `gp_palette` class: scalar → RGB conversion, colorbars and the libpng wrapper (`gp_matrix_png_write`). |
 | `palettes.txt` | Palette definitions written as plain text. **Edit this file to add or change palettes.** |
 | `GpMovie.pm` | Perl module that renders movie frames in parallel, one persistent Gnuplot session per worker. Used by the `gnuplot_movie.pl` scripts in sibling repositories (e.g. `../incrmt`, `../potts_rmt`), which load it from `$FindBin::Bin/../utils-gp`; keep its interface compatible with them. |
+| `movie_example.pl/.gnuplot` | A short example script that uses `GpMovie.pm`, and its Gnuplot header (see below). |
 | `pal_parse.pl` | Generates `gp_pal_defs.hh/.cc` from `palettes.txt` (the Makefile runs it automatically). |
 | `gp_pal_defs.hh/.cc` | **Generated and git-ignored; don't edit.** Defines `gp_pal_cols[]`, `gp_pals[]`, `gp_pal_index()` and `gp_list_palettes()`. |
 | `*.cc` (others) | One file per executable (see below). |
@@ -96,11 +97,24 @@ output file means stdout.
 
 ### gen_test: generate test fields
 ```
-./gen_test <grid_size>
+./gen_test <grid_size> [<frames>]
 ```
 Writes `waves.fe` (a wave pattern) and `sellipse.fe` (a superellipse level
 set with zero contour `(x-.5)^4+(y-.5)^4=.4^4`) on an N×N grid over [0,1]².
-Both files go to the current directory.
+Both files go to the current directory. With a number of frames it writes a
+periodic sequence into `waves.odr/` instead: `waves.<k>` (the waves with a
+moving phase; frame 0 is identical to `waves.fe`) and `sellipse.<k>` (a
+superellipse of radius 0.3 moving around a circle).
+
+### movie_example.pl: example of GpMovie.pm
+```
+./movie_example.pl [-c] [-p <n>] [-w] [<directory>]
+```
+Renders `waves.odr` (from `./gen_test 200 60`) into `waves.frames/` and
+makes `waves.mov`, using the Gnuplot header `movie_example.gnuplot`. `-c`
+adds contours clipped to the superellipse, `-p` sets the number of workers
+and `-w` skips the movie. It finds GpMovie.pm and the tools in its own
+directory, so it can be run from anywhere.
 
 ### gpm_metrics: summary statistics
 ```
@@ -205,6 +219,7 @@ scratch directory (not the repo):
 ./bitmap_field -p hea waves.fe waves.png
 ./make_contour -p sellipse.fe waves.fe trim.ctr r -1 0.5 5
 ./colorbar h heat 600 100 heat.png
+./gen_test 100 30 && ./movie_example.pl -c -w   # tests GpMovie.pm
 ```
 If a change affects bitmap colors, compare PNGs before and after. Note that
 `col()` in `gp_palette.hh` applies `scale_and_clip` exactly once before

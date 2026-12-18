@@ -55,8 +55,10 @@ Thumbs.db
 # with those created by other users
 config.mk
 
-# Output directories
+# Output directories and movies
 *.odr
+*.frames
+*.mov
 
 # Executables
 bitmap_field

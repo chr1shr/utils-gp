@@ -106,6 +106,14 @@ This will create two fields on a 100 &times; 100 grid with coordinate ranges 0
 - sellipse.fe, whose zero contour is a superellipse, (x-0.5)<sup>4</sup> +
   (y-0.5)<sup>4</sup> = 0.4<sup>4</sup>.
 
+Given a number of frames as a second argument, as in `./gen_test 200 60`,
+it instead writes a sequence of fields into the directory waves.odr, as a
+simulation would: waves.0, waves.1, ... in which the waves move along, and
+sellipse.0, sellipse.1, ... in which a smaller superellipse moves around a
+circle. The sequence is periodic, so a movie made from it loops smoothly. See
+[Rendering movie frames in parallel](#rendering-movie-frames-in-parallel) for
+an example that turns it into a movie.
+
 The waves field pattern can be examined the Gnuplot command prompt by typing
 ```Gnuplot
 # 3D wireframe plot
@@ -261,6 +269,19 @@ including `prepare` for shell commands to run before each frame, and
 which more players support. The other options, such as `crf` and
 `framerate`, apply to both. The default `crf` is 17 for H.265 and 12 for
 H.264, which give similar quality.
+
+**movie_example.pl** is a short, complete example of a script that uses the
+module, with its Gnuplot header in **movie_example.gnuplot**. The commands
+```Shell
+./gen_test 200 60
+./movie_example.pl -c
+```
+make 60 frames of test fields in waves.odr, render them in parallel into
+waves.frames, and encode them as the movie waves.mov. Each frame shows the
+waves field, with its contours inside the moving superellipse (from the `-c`
+option) and the superellipse itself; Gnuplot reads both from **make_contour**
+through pipes, in its binary format. Run `./movie_example.pl -h` to see its
+other options.
 
 
 ## Contact
