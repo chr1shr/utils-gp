@@ -56,7 +56,7 @@ sub frame_script {
     $s=~s/OUTFILE/$of/;
     $s=~s/FRAME/$k/;
     $s=~s/INFILE/$e\/waves.$k/;
-    $s=~s/CONTOURS/<$u\/make_contour -b -p $e\/sellipse.$k $e\/waves.$k - r -1.2 0.2 13/;
+    $s=~s/CONTOURS/<$u\/make_contour -b -p $e\/sellipse.$k $e\/waves.$k - r -1.2 0.3 9/;
     $s=~s/BOUNDARY/<$u\/make_contour -b $e\/sellipse.$k -/;
     return $s;
 }
