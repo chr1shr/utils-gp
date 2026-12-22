@@ -1,0 +1,4 @@
+src/gp_matrix.o: src/gp_matrix.cc src/gp_matrix.hh src/gp_palette.hh \
+ src/gp_pal_defs.hh
+src/gp_palette.o: src/gp_palette.cc src/gp_palette.hh src/gp_pal_defs.hh
+src/gp_pal_defs.o: src/gp_pal_defs.cc src/gp_pal_defs.hh src/gp_palette.hh

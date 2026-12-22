@@ -4,7 +4,7 @@
 # A movie script loads it with
 #
 #   use FindBin;
-#   use lib "$FindBin::Bin/../utils-gp";
+#   use lib "$FindBin::Bin/../utils-gp/perl";
 #   use GpMovie;
 #
 # and then calls GpMovie::render with two callbacks: one that lists the input

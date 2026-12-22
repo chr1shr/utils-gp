@@ -1,25 +1,25 @@
 #!/usr/bin/perl
 # An example of making a movie with GpMovie.pm. First make a sequence of test
-# fields in waves.odr with
+# fields in waves.odr, by running this in the utils-gp directory:
 #
-#   ./gen_test 200 60
+#   bin/gen_test 200 60
 #
 # and then run
 #
-#   ./movie_example.pl
+#   examples/movie_example.pl
 #
 # to render the frames into waves.frames and make the movie waves.mov.
 use strict;
 use warnings;
 use Getopt::Std;
 use FindBin;
-use lib $FindBin::Bin;
+use lib "$FindBin::Bin/../perl";
 use GpMovie;
 
 my %opt;
 getopts("chp:w",\%opt) or $opt{h}=1;
 if($opt{h}) {
-    print "Usage: ./movie_example.pl [-c] [-p <n>] [-w] [<directory>]\n\n",
+    print "Usage: examples/movie_example.pl [-c] [-p <n>] [-w] [<directory>]\n\n",
           "Options:\n",
           "-c      (Add contours of the waves inside the superellipse)\n",
           "-h      (Print this information)\n",
@@ -29,14 +29,14 @@ if($opt{h}) {
     exit 0;
 }
 my $e=@ARGV?$ARGV[0]:"waves.odr";
-my $u=$FindBin::Bin;
+my $u="$FindBin::Bin/../bin";
 
 # Make the directory for the frames: waves.frames for waves.odr
 my ($ebase,$odir)=GpMovie::frames_dir($e);
 
 # Read the Gnuplot header, keeping the contour lines if -c is given, and make
 # the substitutions that are the same for every frame
-my $gp=GpMovie::read_header("$u/movie_example.gnuplot",CTR=>$opt{c});
+my $gp=GpMovie::read_header("$FindBin::Bin/movie_example.gnuplot",CTR=>$opt{c});
 my $set_pal=`$u/gpp_info gnu hea`;
 $gp=~s/SET_PALETTE/$set_pal/;
 

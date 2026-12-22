@@ -86,18 +86,36 @@ removed. After this, the code can be compiled by typing
 ```Shell
 make
 ```
-This will build the a static library called **libgpmtx.a** that can be linked
-to by other programs. It will also build the executables **bitmap_field**,
+This will build a static library called **libgpmtx.a** in the **src**
+directory, which can be linked to by other programs. It will also build the
+following executables in the **bin** directory: **bitmap_field**,
 **colorbar**, **gen_test**, **gpm_extrema**, **gpm_metrics**, **gpm_process**,
 **gpp_info**, **make_contour**, and **output_text**. Running each executable
 gives a short message about syntax.
+
+The files are organized into the following directories:
+
+- **src**: the C++ source code of the library and the executables, and the
+  palette definitions in palettes.txt
+- **bin**: the executables, once the code has been compiled
+- **perl**: the GpMovie.pm module for making movies
+- **examples**: an example script that makes a movie
+- **figures**: helper scripts for making figures with Gnuplot's epslatex
+  terminal
+- **config**: templates for the config.mk file
+
+A program in a sibling directory can be compiled against the library with the
+flags `-I../utils-gp/src -L../utils-gp/src -lgpmtx`, plus the libpng flags from
+config.mk. Earlier versions had all of the files in the top-level directory.
+Projects that use the old paths can check out the tag **flat-layout**, which is
+the last version with that arrangement.
 
 ## Examples
 ### Generating some test files
 A small program called **gen_test** is provided that creates some samples
 files in the Gnuplot matrix binary format. This can be run with command
 ```Shell
-./gen_test 100
+bin/gen_test 100
 ```
 This will create two fields on a 100 &times; 100 grid with coordinate ranges 0
 &le; x &le; 1 and 0 &le; y &le; 1:
@@ -106,7 +124,7 @@ This will create two fields on a 100 &times; 100 grid with coordinate ranges 0
 - sellipse.fe, whose zero contour is a superellipse, (x-0.5)<sup>4</sup> +
   (y-0.5)<sup>4</sup> = 0.4<sup>4</sup>.
 
-Given a number of frames as a second argument, as in `./gen_test 200 60`,
+Given a number of frames as a second argument, as in `bin/gen_test 200 60`,
 it instead writes a sequence of fields into the directory waves.odr, as a
 simulation would: waves.0, waves.1, ... in which the waves move along, and
 sellipse.0, sellipse.1, ... in which a smaller superellipse moves around a
@@ -137,25 +155,25 @@ The tools contains a number of built-in palettes for plotting two-dimensional
 fields. A utility **gpp_info** is provided for obtaining data about the
 palettes. The following command will list the available palettes:
 ```Shell
-./gpp_info list
+bin/gpp_info list
 ```
-The command `./gpp_info gnu <palette>` prints a Gnuplot `set palette` command
-for a palette, and `./gpp_info txt <palette>` prints its color stops. Both
+The command `bin/gpp_info gnu <palette>` prints a Gnuplot `set palette` command
+for a palette, and `bin/gpp_info txt <palette>` prints its color stops. Both
 take an optional gamma, which matches the `-g` option of **bitmap_field**.
 Each palette can be referenced by its three-letter code or full name. A
 horizontal color bar for the "heat" palette can be created with the command
 ```Shell
-./colorbar h heat 600 100 heat.png
+bin/colorbar h heat 600 100 heat.png
 ```
 
 ### Creating bitmaps
 A test field with higher resolution can be created with the command
 ```Shell
-./gen_test 400
+bin/gen_test 400
 ```
 The following command will create a bitmap of the waves test field:
 ```Shell
-./bitmap_field -p hea waves.fe waves.png
+bin/bitmap_field -p hea waves.fe waves.png
 ```
 Each pixel in this image corresponds to exactly a single grid point in the
 input field. By default the utility stretches the color range to exactly match
@@ -176,12 +194,12 @@ from 0 (no compression) to 9, and **colorbar** accepts it too.
 In addition the waves test field can be clipped by the superellipse field
 using the command
 ```Shell
-./gpm_process -c sellipse.fe waves.fe waves_clip.fe
+bin/gpm_process -c sellipse.fe waves.fe waves_clip.fe
 ```
 After this, the clipped field can be plotted in an alternative color
 scheme using
 ```Shell
-./bitmap_field -p psy waves_clip.fe waves_clip.png
+bin/bitmap_field -p psy waves_clip.fe waves_clip.png
 ```
 The two resulting images are shown below.
 
@@ -195,14 +213,14 @@ separate color: black by default, or the hexadecimal color given with
 ### Making a contour
 Contours of the waves test field can be made with the command
 ```Shell
-./make_contour waves.fe waves.ctr -1 -0.5 0 0.5 1
+bin/make_contour waves.fe waves.ctr -1 -0.5 0 0.5 1
 ```
 Here, five contours will be traced out at -1, -0.5, 0, 0.5, and 1. If "r" is
 detected as a command-line argument, the utility accepts an alternative syntax
 providing (a) the starting contour value, (b) the contour increment, and (c)
 the number of contours. Hence the following command is equivalent:
 ```Shell
-./make_contour waves.fe waves.ctr r -1 0.5 5
+bin/make_contour waves.fe waves.ctr r -1 0.5 5
 ```
 The contours can be plotted in Gnuplot using the commands
 ```Gnuplot
@@ -212,13 +230,13 @@ plot [0:1] [0:1] 'waves.ctr' with lines
 ```
 The superellipse zero contour can be calculated using
 ```Shell
-./make_contour sellipse.fe sellipse.ctr
+bin/make_contour sellipse.fe sellipse.ctr
 ```
 Note that if no contour values are given, then the utility just computes the
 zero contour. The waves contours can be trimmed to the superellipse
 with the command
 ```Shell
-./make_contour -p sellipse.fe waves.fe waves_trim.ctr r -1 0.5 5
+bin/make_contour -p sellipse.fe waves.fe waves_trim.ctr r -1 0.5 5
 ```
 The trimmed contours and the superellipse can be plotted using the command
 ```Gnuplot
@@ -245,7 +263,7 @@ movie with Gnuplot, such as the `gnuplot_movie.pl` scripts in the simulation
 codes that use these utilities. A script in a sibling directory loads it with
 ```Perl
 use FindBin;
-use lib "$FindBin::Bin/../utils-gp";
+use lib "$FindBin::Bin/../utils-gp/perl";
 use GpMovie;
 ```
 The script supplies two functions: one that lists the input files of frame
@@ -271,16 +289,17 @@ which more players support. The other options, such as `crf` and
 H.264, which give similar quality.
 
 **movie_example.pl** is a short, complete example of a script that uses the
-module, with its Gnuplot header in **movie_example.gnuplot**. The commands
+module, with its Gnuplot header in **movie_example.gnuplot**, both in the
+**examples** directory. The commands
 ```Shell
-./gen_test 200 60
-./movie_example.pl -c
+bin/gen_test 200 60
+examples/movie_example.pl -c
 ```
 make 60 frames of test fields in waves.odr, render them in parallel into
 waves.frames, and encode them as the movie waves.mov. Each frame shows the
 waves field, with its contours inside the moving superellipse (from the `-c`
 option) and the superellipse itself; Gnuplot reads both from **make_contour**
-through pipes, in its binary format. Run `./movie_example.pl -h` to see its
+through pipes, in its binary format. Run `examples/movie_example.pl -h` to see its
 other options.
 
 

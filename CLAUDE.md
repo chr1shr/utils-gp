@@ -21,28 +21,34 @@ rendering movie frames.
   is shared with sibling repositories. Templates are in `config/`
   (`config.mk.linux`, `.mac_mp`, `.mac_hb`, `.win_cw`). Never commit a
   `config.mk`.
-- `make` builds `libgpmtx.a` and every executable. `make clean` removes all
+- `make` builds `src/libgpmtx.a` and every executable, in `bin/`. `make clean` removes all
   build products, including the generated palette files.
 - The default flags are `-Wall -ansi -pedantic`, i.e. **C++98**. Don't use
   C++11 or later features (`auto`, `nullptr`, range-for, `<random>`, etc.).
 - PNG output needs libpng and the `-DHAS_PNG` flag (set in
   `png_iflags`/`png_lflags`). Without it, the code still compiles and the
   bitmap functions print "No PNG support".
-- `make depend` regenerates `Makefile.dep`.
+- `make depend` regenerates `src/Makefile.dep`.
 - Builds must stay free of warnings.
 
 ## Source layout
 
 | File | Role |
 |---|---|
-| `gp_matrix.hh/.cc` | The `gp_matrix` class: almost all of the library logic. |
-| `gp_palette.hh/.cc` | The `gp_palette` class: scalar → RGB conversion, colorbars and the libpng wrapper (`gp_matrix_png_write`). |
-| `palettes.txt` | Palette definitions written as plain text. **Edit this file to add or change palettes.** |
-| `GpMovie.pm` | Perl module that renders movie frames in parallel, one persistent Gnuplot session per worker. Used by the `gnuplot_movie.pl` scripts in sibling repositories (e.g. `../incrmt`, `../potts_rmt`), which load it from `$FindBin::Bin/../utils-gp`; keep its interface compatible with them. |
-| `movie_example.pl/.gnuplot` | A short example script that uses `GpMovie.pm`, and its Gnuplot header (see below). |
-| `pal_parse.pl` | Generates `gp_pal_defs.hh/.cc` from `palettes.txt` (the Makefile runs it automatically). |
-| `gp_pal_defs.hh/.cc` | **Generated and git-ignored; don't edit.** Defines `gp_pal_cols[]`, `gp_pals[]`, `gp_pal_index()` and `gp_list_palettes()`. |
-| `*.cc` (others) | One file per executable (see below). |
+| `src/gp_matrix.hh/.cc` | The `gp_matrix` class: almost all of the library logic. |
+| `src/gp_palette.hh/.cc` | The `gp_palette` class: scalar → RGB conversion, colorbars and the libpng wrapper (`gp_matrix_png_write`). |
+| `src/palettes.txt` | Palette definitions written as plain text. **Edit this file to add or change palettes.** |
+| `perl/GpMovie.pm` | Perl module that renders movie frames in parallel, one persistent Gnuplot session per worker. Used by the `gnuplot_movie.pl` scripts in sibling repositories (e.g. `../incrmt`, `../potts_rmt`), which load it from `$FindBin::Bin/../utils-gp/perl`; keep its interface compatible with them. |
+| `examples/movie_example.pl/.gnuplot` | A short example script that uses `GpMovie.pm`, and its Gnuplot header (see below). |
+| `src/pal_parse.pl` | Generates `gp_pal_defs.hh/.cc` from `palettes.txt` (the Makefile runs it automatically). |
+| `src/gp_pal_defs.hh/.cc` | **Generated and git-ignored; don't edit.** Defines `gp_pal_cols[]`, `gp_pals[]`, `gp_pal_index()` and `gp_list_palettes()`. |
+| `src/*.cc` (others) | One file per executable (see below). |
+| `figures/` | Helpers for Gnuplot epslatex figures: `gpfig.py` with `gpfig.gnuplot` (bitmaps behind the axes), `gpgrid.gnuplot` (aligned grids of panels) and `gpbbox.py` (measures a figure's margins). |
+
+Everything is built by the one Makefile at the top level. Other projects use
+`-I../utils-gp/src -L../utils-gp/src -lgpmtx`, and run the tools from
+`../utils-gp/bin`. The tag `flat-layout` marks the last commit with all files
+at the top level, for projects that still use the old paths.
 
 ### palettes.txt format
 Each palette is a header line `# long_name [abc]`, where `abc` is the
@@ -92,12 +98,12 @@ functions and members. Follow the existing style when making edits.
 
 Each executable prints its usage and exits with status 1 when run without
 arguments. Palettes can be named by short code (`hea`) or long name
-(`heat`); run `./gpp_info list` to see all of them. Where noted, `-` as the
+(`heat`); run `bin/gpp_info list` to see all of them. Where noted, `-` as the
 output file means stdout.
 
 ### gen_test: generate test fields
 ```
-./gen_test <grid_size> [<frames>]
+bin/gen_test <grid_size> [<frames>]
 ```
 Writes `waves.fe` (a wave pattern) and `sellipse.fe` (a superellipse level
 set with zero contour `(x-.5)^4+(y-.5)^4=.4^4`) on an N×N grid over [0,1]².
@@ -108,17 +114,17 @@ superellipse of radius 0.3 moving around a circle).
 
 ### movie_example.pl: example of GpMovie.pm
 ```
-./movie_example.pl [-c] [-p <n>] [-w] [<directory>]
+examples/movie_example.pl [-c] [-p <n>] [-w] [<directory>]
 ```
-Renders `waves.odr` (from `./gen_test 200 60`) into `waves.frames/` and
+Renders `waves.odr` (from `bin/gen_test 200 60`) into `waves.frames/` and
 makes `waves.mov`, using the Gnuplot header `movie_example.gnuplot`. `-c`
 adds contours clipped to the superellipse, `-p` sets the number of workers
-and `-w` skips the movie. It finds GpMovie.pm and the tools in its own
-directory, so it can be run from anywhere.
+and `-w` skips the movie. It finds GpMovie.pm and the tools relative to
+its own location, so it can be run from anywhere.
 
 ### gpm_metrics: summary statistics
 ```
-./gpm_metrics [-d] [-e] [-a] [-s] <input_field>
+bin/gpm_metrics [-d] [-e] [-a] [-s] <input_field>
 ```
 With no flags it prints one human-readable line. With flags it prints bare
 numbers for scripts: `-d` dimensions, `-e` min and max, `-a` average, `-s`
@@ -126,7 +132,7 @@ grid spacings.
 
 ### gpm_extrema: min and max, optionally within a level set
 ```
-./gpm_extrema [-c <phi_field>] [-r] <input_field>
+bin/gpm_extrema [-c <phi_field>] [-r] <input_field>
 ```
 Prints `min max`. With `-c` it only counts points where `phi<0` (or `phi>0`
 with `-r`). `phi` can have the same dimensions as the field, or one less in
@@ -134,7 +140,7 @@ each direction (staggered grid, interpolated).
 
 ### gpm_process: clean, project, crop, step
 ```
-./gpm_process [opts] <input_field> <output_field|->
+bin/gpm_process [opts] <input_field> <output_field|->
   -c <phi_field>   set values where phi>0 to zero (cleaning)
   -r               reverse: clean where phi<0 instead
   -n               clean with NaN instead of zero
@@ -148,8 +154,8 @@ dimension rules are the same as for `gpm_extrema`.
 
 ### make_contour: trace contours
 ```
-./make_contour [-b] [-p <phi>] <in_file> <out_file|-> [h1 h2 ...]
-./make_contour [-b] [-p <phi>] <in_file> <out_file|-> r <start> <incr> <n>
+bin/make_contour [-b] [-p <phi>] <in_file> <out_file|-> [h1 h2 ...]
+bin/make_contour [-b] [-p <phi>] <in_file> <out_file|-> r <start> <incr> <n>
 ```
 Writes contour polylines as text (`x y` per line, blank lines between
 segments), ready for `plot 'file' with lines`. With no heights it traces
@@ -161,9 +167,9 @@ are about half the size; Gnuplot's memory use is the same either way.
 
 ### bitmap_field: render a field to PNG
 ```
-./bitmap_field [-p <palette>] [-g <gamma>] [-l] [-h] [-u <ups>] [-s]
-               [-n <RRGGBB>] [-z <level>] [-c <ilo> <ihi> <jlo> <jhi>]
-               <field> <output_png> [<zlo> <zhi>]
+bin/bitmap_field [-p <palette>] [-g <gamma>] [-l] [-h] [-u <ups>] [-s]
+                 [-n <RRGGBB>] [-z <level>] [-c <ilo> <ihi> <jlo> <jhi>]
+                 <field> <output_png> [<zlo> <zhi>]
 ```
 One pixel per grid point by default. Without `zlo zhi` the color range is
 stretched to the data range, and the range used is printed to stdout.
@@ -189,21 +195,21 @@ Processing order: downsample, then crop, then gamma, then render.
 
 ### colorbar: PNG color bar for a palette
 ```
-./colorbar [-z <level>] {h|v} <palette> <width> <height> <output_png> [gamma]
+bin/colorbar [-z <level>] {h|v} <palette> <width> <height> <output_png> [gamma]
 ```
 
 ### gpp_info: palette information
 ```
-./gpp_info list             # list palettes (short and long names)
-./gpp_info gnu <palette> [gamma]  # print a Gnuplot "set palette defined (...)" command
-./gpp_info txt <palette> [gamma]  # print the color stops as "pos R G B"
+bin/gpp_info list             # list palettes (short and long names)
+bin/gpp_info gnu <palette> [gamma]  # print a Gnuplot "set palette defined (...)" command
+bin/gpp_info txt <palette> [gamma]  # print the color stops as "pos R G B"
 ```
 With a gamma, each stop at s is placed at s^(1/gamma), so that position t
 shows the palette's color at t^gamma, as in `colorbar` and `bitmap_field -g`.
 
 ### output_text: matrix to plain text
 ```
-./output_text <in_file> <out_file|->
+bin/output_text <in_file> <out_file|->
 ```
 Writes the field values only (one grid row per line, no coordinates), which
 suits Gnuplot's `matrix` (non-binary) mode or other tools.
@@ -211,20 +217,17 @@ suits Gnuplot's `matrix` (non-binary) mode or other tools.
 ## Testing
 
 There is no automated test suite. To smoke-test a change, run the tools in a
-scratch directory (not the repo):
+scratch directory (not the repo), giving the full paths of `bin/` and
+`examples/`:
 ```
-./gen_test 200
-./gpm_metrics waves.fe
-./gpm_process -c sellipse.fe waves.fe clip.fe
-./bitmap_field -p hea waves.fe waves.png
-./make_contour -p sellipse.fe waves.fe trim.ctr r -1 0.5 5
-./colorbar h heat 600 100 heat.png
-./gen_test 100 30 && ./movie_example.pl -c -w   # tests GpMovie.pm
+bin/gen_test 200
+bin/gpm_metrics waves.fe
+bin/gpm_process -c sellipse.fe waves.fe clip.fe
+bin/bitmap_field -p hea waves.fe waves.png
+bin/make_contour -p sellipse.fe waves.fe trim.ctr r -1 0.5 5
+bin/colorbar h heat 600 100 heat.png
+bin/gen_test 100 30 && examples/movie_example.pl -c -w   # tests GpMovie.pm
 ```
 If a change affects bitmap colors, compare PNGs before and after. Note that
 `col()` in `gp_palette.hh` applies `scale_and_clip` exactly once before
 calling `col_internal`; keep it that way.
-
-## Known issues
-See `ISSUES.md`, which numbers the known bugs and cleanup items; tick an item
-there in the commit that fixes it.
