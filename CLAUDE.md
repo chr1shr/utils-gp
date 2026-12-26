@@ -44,6 +44,7 @@ rendering movie frames.
 | `src/gp_pal_defs.hh/.cc` | **Generated and git-ignored; don't edit.** Defines `gp_pal_cols[]`, `gp_pals[]`, `gp_pal_index()` and `gp_list_palettes()`. |
 | `src/*.cc` (others) | One file per executable (see below). |
 | `figures/` | Helpers for Gnuplot epslatex figures: `gpfig.py` with `gpfig.gnuplot` (bitmaps behind the axes), `gpgrid.gnuplot` (aligned grids of panels) and `gpbbox.py` (measures a figure's margins). |
+| `skills/gnuplot-figures/` | A Claude Code skill (`SKILL.md` and an example) for making publication figures with these tools, linked from `~/.claude/skills`. Update it if the tools it describes change. |
 
 Everything is built by the one Makefile at the top level. Other projects use
 `-I../utils-gp/src -L../utils-gp/src -lgpmtx`, and run the tools from
