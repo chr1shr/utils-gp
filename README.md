@@ -102,6 +102,9 @@ The files are organized into the following directories:
 - **examples**: an example script that makes a movie
 - **figures**: helper scripts for making figures with Gnuplot's epslatex
   terminal
+- **skills**: a [Claude Code](https://claude.com/claude-code) skill for making
+  publication figures with Gnuplot, LaTeX and these tools. Its **example**
+  directory is a complete figure that can also be used on its own
 - **config**: templates for the config.mk file
 
 A program in a sibling directory can be compiled against the library with the
