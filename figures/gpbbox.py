@@ -42,9 +42,10 @@ def main():
     d=os.path.dirname(os.path.abspath(tex)) or '.'
 
     # The canvas size is on the line that places the .eps itself, which is
-    # the one naming the figure's own stem; the others place the bitmaps.
+    # the one naming the figure's own stem, with or without its extension;
+    # the others place the bitmaps.
     m=re.search(r'\\includegraphics\[width=\{?([0-9.]+)bp\}?,'
-                r'height=\{?([0-9.]+)bp\}?\]\{'+re.escape(stem)+r'\}',
+                r'height=\{?([0-9.]+)bp\}?\]\{'+re.escape(stem)+r'(?:\.eps)?\}',
                 open(tex).read())
     if m is None: fail("no canvas size found in '%s'; is it an epslatex "
                        ".tex?"%tex)
@@ -61,6 +62,8 @@ def main():
         MARG=1.0
         open(wrap,'w').write(
             "\\documentclass{article}\n\\usepackage{graphicx,color}\n"
+            # For units in the labels; without it they would be measured wrongly
+            "\\IfFileExists{siunitx.sty}{\\usepackage{siunitx}}{}\n"
             "\\usepackage[margin=%fin,papersize={%fin,%fin}]{geometry}\n"
             "\\pagestyle{empty}\\parindent0pt\n"
             "\\graphicspath{{%s/}}\n"

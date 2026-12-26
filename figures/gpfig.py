@@ -127,6 +127,12 @@ def main():
                          "and %.4f in y;\n       that is more than expected, "
                          "so check the result.\n"%(sx,sy))
 
+    # Gnuplot names the .eps without its extension, and pdflatex would then
+    # prefer a .pdf or .png of the same name, drawing it over the figure
+    if me is not None and eps is not None \
+       and os.path.basename(me.group(3))+'.eps'==os.path.basename(eps):
+        body=body[:me.end(3)]+'.eps'+body[me.end(3):]
+
     if '\\gplbacktext' not in body:
         fail("no \\gplbacktext in '%s'; cannot find where the image layer goes"%tex)
 
