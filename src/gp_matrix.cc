@@ -635,43 +635,6 @@ void gp_matrix::block_indicators(float h) {
     }
 }
 
-/** Downsamples the field by a factor of two, handling both odd and even
- * numbers of grid points in each dimension. */
-void gp_matrix::half_downsample() {
-    int j2,m2=(m+1)>>1,n2=(n+1)>>1,mn2=m2*n2;
-
-    // Downsample the two coordinate ranges
-    ds_halve_range(x,m,m2);
-    ds_halve_range(y,n,n2);
-
-    // Downsample the grid, first taking care of when there an odd number of
-    // rows
-    float *f2=new float[mn2];
-    if(n&1) {
-        ds_row(1,f2,f,m2,false);
-        for(j2=1;j2<n2-1;j2++) {
-            float *fp2=f2+j2*m2,*fp=f+2*j2*m;
-            ds_row(0.25,fp2,fp-m,m2,false);
-            ds_row(0.5,fp2,fp,m2,true);
-            ds_row(0.25,fp2,fp+m,m2,true);
-        }
-        ds_row(1,f2+mn2-m2,f+mn-m,m2,false);
-
-    // Now deal with the case where there are an even number of rows
-    } else for(j2=0;j2<n2;j2++) {
-        float *fp2=f2+j2*m2,*fp=f+2*j2*m;
-        ds_row(0.5,fp2,fp,m2,false);
-        ds_row(0.5,fp2,fp+m,m2,true);
-    }
-
-    // Replace the field with the downsampled values and update the grid
-    // dimensions and spacings. A direction reduced to a single point gets zero
-    // spacing, as elsewhere.
-    delete [] f;f=f2;
-    m=m2;n=n2;mn=mn2;
-    set_spacings();
-}
-
 /** Checks that the grid can be divided exactly into square blocks for
  * downsampling, quitting with an error if not.
  * \param[in] k the size of the blocks. */
@@ -725,40 +688,6 @@ void gp_matrix::ds_average_range(float *&z,int d2,int k) {
         double sum=0;
         for(int l=0;l<k;l++) sum+=*(zp++);
         z2[i]=sum/k;
-    }
-    delete [] z;z=z2;
-}
-
-/** Sets or adds to a row in the downsampled grid.
- * \param[in] pre a prefactor to apply to the new field values.
- * \param[in] f2 a pointer to the new row.
- * \param[in] fr a pointer to the old row.
- * \param[in] m2 the length of the new row.
- * \param[in] add whether to add to the new row rather than set it. */
-void gp_matrix::ds_row(float pre,float *f2,float *fr,int m2,bool add) {
-    float *fp=fr;
-    if(m&1) {
-
-        // With an odd number of columns, the end values are kept and the
-        // others are smoothed. A single column is only an end value, and must
-        // not be added twice.
-        ds_put(*f2,pre*(*fr),add);fp+=2;
-        for(int i2=1;i2<m2-1;i2++,fp+=2)
-            ds_put(f2[i2],pre*(0.25*(fp[-1]+fp[1])+0.5*(*fp)),add);
-        if(m2>1) ds_put(f2[m2-1],pre*fr[m-1],add);
-    } else for(int i2=0;i2<m2;i2++,fp+=2) ds_put(f2[i2],0.5*pre*(*fp+fp[1]),add);
-}
-
-/** Cuts a coordinate range in half due to downsampling the field values.
- * \param[in] z a reference to the coordinate range to halve.
- * \param[in] d the current size of the coordinate range.
- * \param[in] d2 the new size of the coordinate range. */
-void gp_matrix::ds_halve_range(float *&z,int d,int d2) {
-    float *z2=new float[d2];
-    if(d&1) {
-        for(int i=0;i<d2;i++) z2[i]=z[2*i];
-    } else {
-        for(int i=0;i<d2;i++) z2[i]=0.5*(z[2*i]+z[2*i+1]);
     }
     delete [] z;z=z2;
 }

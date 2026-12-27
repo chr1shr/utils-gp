@@ -74,12 +74,12 @@ the same form.
   NaN values (test with `gp_isnan`; `std::isnan` is not C++98), and bitmaps
   draw them in `nan_col`.
 - Changing the field: `crop` (by **index**), `power` (gamma that keeps the
-  sign), `logarithm`, `zero_project`, `half_downsample`,
+  sign), `logarithm`, `zero_project`, `downsample`,
   `set_coordinate_ranges`.
 - Output: `output` (binary matrix; writes to stdout by default),
   `output_stepped`, `output_contours` (optionally clipped by a level set
   `phi`; text, or binary when `bin_contours` is set), `output_bitmap`,
-  `output_bitmap_upsample`. Bitmaps use the public members `nan_col`
+  `output_bitmap_downsample`, `output_bitmap_upsample`. Bitmaps use the public members `nan_col`
   (color for NaN) and `png_level` (zlib level, or -1 for libpng's
   default).
 - Errors go through `fatal_error`/`gp_safe_fopen`, which print a message to
@@ -168,7 +168,7 @@ are about half the size; Gnuplot's memory use is the same either way.
 
 ### bitmap_field: render a field to PNG
 ```
-bin/bitmap_field [-p <palette>] [-g <gamma>] [-l] [-h] [-u <ups>] [-s]
+bin/bitmap_field [-p <palette>] [-g <gamma>] [-l] [-d <k>] [-b <k>] [-u <ups>] [-s]
                  [-n <RRGGBB>] [-z <level>] [-c <ilo> <ihi> <jlo> <jhi>]
                  <field> <output_png> [<zlo> <zhi>]
 ```
@@ -182,7 +182,11 @@ colors at its ends; the range itself must be finite.
   and set to the smallest positive value).
 - `-n`: color for NaN values as six hex digits, optionally after `#`
   (default black). NaN values are also left out of the automatic range.
-- `-h`: halve the resolution; repeat to halve again.
+- `-d`: downsample the data: average k×k blocks of values, then color them.
+  NaN values are left out, but a block more than half NaN becomes NaN.
+- `-b`: downsample the bitmap: color every value, then average k×k blocks of
+  colors in linear light. Can't be used with `-u`. For both options, k must
+  divide the (cropped) grid exactly.
 - `-u`: upsample by an integer factor from 1 to 32: each grid point
   becomes a block of identical pixels (there is no interpolation).
 - `-s`: staggered upsampling: the blocks are centered on the grid points,
@@ -192,7 +196,8 @@ colors at its ends; the range itself must be finite.
   larger.
 - `-c`: crop by grid index (lower bound inclusive, upper exclusive).
 
-Processing order: downsample, then crop, then gamma, then render.
+Processing order: crop, then `-d`, then gamma and logarithm, then render
+(with `-b` or `-u`).
 
 ### colorbar: PNG color bar for a palette
 ```

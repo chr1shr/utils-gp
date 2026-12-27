@@ -6,7 +6,7 @@
 #include "gp_pal_defs.hh"
 
 void syntax_message() {
-    fputs("Usage: ./bitmap_field [-g <gamma>] [-h] [-l] [-s] [-p <palette>]\n"
+    fputs("Usage: ./bitmap_field [-g <gamma>] [-l] [-s] [-p <palette>]\n"
           "                      [-d <factor>] [-b <factor>] [-u <upsample>]\n"
           "                      [-n <RRGGBB>] [-z <level>]\n"
           "                      [-c <ilo> <ihi> <jlo> <jhi>]\n"
@@ -14,7 +14,6 @@ void syntax_message() {
           "-d downsamples the data: it averages blocks of field values, and then\n"
           "colors them. -b downsamples the bitmap: it colors every value, and then\n"
           "averages blocks of colors. The factor must divide the grid exactly.\n"
-          "-h halves the field's resolution before any cropping, and can be repeated.\n"
           "NaN values are drawn black, or in the hex color given with -n.\n"
           "-z sets the PNG compression level, from 0 (fastest) to 9 (smallest);\n"
           "the default is 6.\n",stderr);
@@ -39,7 +38,7 @@ int main(int argc,char **argv) {
     if(argc<3) syntax_message();
 
     // Process the command-line options
-    float gamma=1.;int ups=1,i=1,p_ind=0,ilo=0,ihi=0,jlo=0,jhi=0,h=0,level=-1,
+    float gamma=1.;int ups=1,i=1,p_ind=0,ilo=0,ihi=0,jlo=0,jhi=0,level=-1,
         dsf=1,dsb=1;
     unsigned int nan_col=0;
     bool stagger=false,power=false,crop=false,logs=false;
@@ -86,8 +85,6 @@ int main(int argc,char **argv) {
         } else if(strcmp(argv[i],"-s")==0) {
             stagger=true;
             i++;
-        } else if(strcmp(argv[i],"-h")==0) {
-            h++;i++;
         } else if(strcmp(argv[i],"-c")==0) {
             crop=true;
             if(i+6>argc) {
@@ -110,10 +107,9 @@ int main(int argc,char **argv) {
     }
     if(stagger&&ups==1) fputs("Warning: -s has no effect without -u\n",stderr);
 
-    // Read in the field and apply any halving of the resolution
+    // Read in the field
     gp_matrix gp(argv[i]);
     gp.nan_col=nan_col;gp.png_level=level;
-    while(h>0) {gp.half_downsample();h--;}
 
     // Apply cropping, downsampling of the data, and the power transform if needed
     if(crop) {

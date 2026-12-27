@@ -80,7 +80,6 @@ class gp_matrix {
         void logarithm();
         float average();
         void zero_project();
-        void half_downsample();
         void downsample(int k);
         /** Outputs the data in the Gnuplot matrix binary format.
          * \param[in] filename the name of the file to write to. */
@@ -208,16 +207,7 @@ class gp_matrix {
         }
         void contours(float *hm,int hc,gp_matrix *phi,FILE *fp);
         void check_downsample(int k);
-        void ds_row(float pre,float *f2,float *fr,int m2,bool add);
-        /** Sets or adds to one value in the downsampled grid.
-         * \param[in,out] d the value to change.
-         * \param[in] v the value to set or add.
-         * \param[in] add whether to add rather than set. */
-        static inline void ds_put(float &d,double v,bool add) {
-            if(add) d+=v;else d=v;
-        }
         static void ds_average_range(float *&z,int d2,int k);
-        static void ds_halve_range(float *&z,int d,int d2);
         float xsep(int i,int j,float h);
         float ysep(int i,int j,float h);
         static inline void general_read(float *ff,int sz,FILE *fp) {

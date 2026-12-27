@@ -209,10 +209,8 @@ an integer factor, such as 4:
 The factor must divide both dimensions of the grid exactly, so that the image
 still covers the same area, and otherwise the program stops with an error. If
 the field is cropped with `-c`, the crop is done first, and its size is what
-must be divisible. With `-d`, NaN values are left out of the average, and a block
-becomes NaN if more than half of it is NaN. The older `-h` option halves the
-resolution of the data, can be repeated, and also accepts odd sizes. It is
-applied before the crop, so crop indices then refer to the halved grid.
+must be divisible. With `-d`, NaN values are left out of the average, and a
+block becomes NaN if more than half of it is NaN.
 
 In addition the waves test field can be clipped by the superellipse field
 using the command
