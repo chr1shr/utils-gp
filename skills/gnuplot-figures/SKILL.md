@@ -140,6 +140,11 @@ the text width, adjust the panel width instead of `W`.
 4. Check that each bar's range matches its bitmaps, and that every value in the
    caption matches the data.
 
-Keep bitmaps at full resolution while writing, since zooming in is useful. If
-the files are too large for a journal or arXiv, reduce copies of them at the
-end; JPEG is smaller but adds artifacts.
+Bitmaps don't need more than about 600 to 1200 pixels per inch. If a field has
+many more cells than that, downsample it by an integer factor that divides the
+(cropped) grid exactly. `bitmap_field -d 4` averages the data and then colors it,
+so every pixel can be read off the color bar; use this by default. `-b 4` colors
+the data and then averages the colors, which is closer to how the full image
+looks from a distance, but gives colors that may not be on the bar. Crop indices
+still refer to the original grid. If the files are still too large for a journal
+or arXiv, reduce copies of them at the end; JPEG is smaller but adds artifacts.
