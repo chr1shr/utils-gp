@@ -81,6 +81,7 @@ class gp_matrix {
         float average();
         void zero_project();
         void half_downsample();
+        void downsample(int k);
         /** Outputs the data in the Gnuplot matrix binary format.
          * \param[in] filename the name of the file to write to. */
         inline void output(const char* filename) {
@@ -149,6 +150,7 @@ class gp_matrix {
             field_range(zlo,zhi,true);
             output_bitmap(filename,zlo,zhi,p_ind);
         }
+        void output_bitmap_downsample(const char* filename,int k,float zlo,float zhi,int p_ind=0);
         void output_bitmap_upsample(const char* filename,int ups,bool stagger,float zlo,float zhi,int p_ind=0);
         inline void output_bitmap_upsample(const char* filename,int ups,bool stagger,int p_ind=0) {
             float zlo,zhi;
@@ -205,6 +207,7 @@ class gp_matrix {
             else trace_path(i,j,vert,fp,h,*phi);
         }
         void contours(float *hm,int hc,gp_matrix *phi,FILE *fp);
+        void check_downsample(int k);
         void ds_row(float pre,float *f2,float *fr,int m2,bool add);
         /** Sets or adds to one value in the downsampled grid.
          * \param[in,out] d the value to change.
@@ -213,6 +216,7 @@ class gp_matrix {
         static inline void ds_put(float &d,double v,bool add) {
             if(add) d+=v;else d=v;
         }
+        static void ds_average_range(float *&z,int d2,int k);
         static void ds_halve_range(float *&z,int d,int d2);
         float xsep(int i,int j,float h);
         float ysep(int i,int j,float h);

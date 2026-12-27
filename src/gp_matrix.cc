@@ -672,6 +672,63 @@ void gp_matrix::half_downsample() {
     set_spacings();
 }
 
+/** Checks that the grid can be divided exactly into square blocks for
+ * downsampling, quitting with an error if not.
+ * \param[in] k the size of the blocks. */
+void gp_matrix::check_downsample(int k) {
+    if(k<1) fatal_error("Downsampling factor must be at least 1",1);
+    if(m%k!=0||n%k!=0) {
+        char buf[128];
+        sprintf(buf,"Can't downsample a %d x %d grid by %d, which does not "
+                "divide it exactly",m,n,k);
+        fatal_error(buf,1);
+    }
+}
+
+/** Downsamples the field by averaging square blocks of values. NaN values are
+ * left out of the average, but if they make up more than half of a block then
+ * the result is NaN, so that the edge of a cleaned region stays in place.
+ * \param[in] k the size of the blocks, which must divide both dimensions of
+ *              the grid exactly. */
+void gp_matrix::downsample(int k) {
+    check_downsample(k);
+    if(k==1) return;
+    int i,j,l,m2=m/k,n2=n/k;
+
+    // Average the blocks of field values
+    float *f2=new float[m2*n2],*fp2=f2;
+    for(j=0;j<n;j+=k) for(i=0;i<m;i+=k,fp2++) {
+        double sum=0;
+        int c=0;
+        for(l=0;l<k;l++) {
+            float *fp=f+i+m*(j+l),*fe=fp+k;
+            for(;fp<fe;fp++) if(!gp_isnan(*fp)) {sum+=*fp;c++;}
+        }
+        *fp2=c>=k*k-c?sum/c:std::numeric_limits<float>::quiet_NaN();
+    }
+
+    // Average the coordinates in the same way, and replace the grid
+    ds_average_range(x,m2,k);
+    ds_average_range(y,n2,k);
+    delete [] f;f=f2;
+    m=m2;n=n2;mn=m*n;
+    set_spacings();
+}
+
+/** Downsamples a coordinate range by averaging blocks of values.
+ * \param[in] z a reference to the coordinate range.
+ * \param[in] d2 the new size of the coordinate range.
+ * \param[in] k the size of the blocks. */
+void gp_matrix::ds_average_range(float *&z,int d2,int k) {
+    float *z2=new float[d2],*zp=z;
+    for(int i=0;i<d2;i++) {
+        double sum=0;
+        for(int l=0;l<k;l++) sum+=*(zp++);
+        z2[i]=sum/k;
+    }
+    delete [] z;z=z2;
+}
+
 /** Sets or adds to a row in the downsampled grid.
  * \param[in] pre a prefactor to apply to the new field values.
  * \param[in] f2 a pointer to the new row.
@@ -752,6 +809,20 @@ static inline void gp_png_col(float v,float zlo,double izra,gp_palette &pal,
         *(rp++)=static_cast<png_byte>(nan_col&255);
     } else pal.col(gp_unit(v,zlo,izra),rp);
 }
+
+/** Converts an sRGB color component to linear light.
+ * \param[in] v the component, from 0 to 1.
+ * \return The linear value, from 0 to 1. */
+static inline double gp_srgb_to_linear(double v) {
+    return v<=0.04045?v/12.92:pow((v+0.055)/1.055,2.4);
+}
+
+/** Converts a color component in linear light to sRGB.
+ * \param[in] v the linear value, from 0 to 1.
+ * \return The component, from 0 to 1. */
+static inline double gp_linear_to_srgb(double v) {
+    return v<=0.0031308?v*12.92:1.055*pow(v,1/2.4)-0.055;
+}
 #endif
 
 /** Outputs a color bitmap of the field information in PNG format, with one
@@ -781,6 +852,65 @@ void gp_matrix::output_bitmap(const char* filename,float zlo,float zhi,int p_ind
 
     // Free dynamically allocated memory
     for(j=0;j<n;j++) delete [] rowp[j];
+    delete [] rowp;
+#else
+
+    // Report an error in the case where the code was compiled without the
+    // PNG library
+    fatal_error("No PNG support",1);
+#endif
+}
+
+/** Outputs a color bitmap of the field information in PNG format, coloring
+ * every field value and then averaging square blocks of the colors to make each
+ * pixel. The average is taken in linear light, as when the eye blends pixels
+ * too small to see; averaging the sRGB values makes fine bright detail too dark.
+ * \param[in] filename the name of the file to write to.
+ * \param[in] k the size of the blocks, which must divide both dimensions of
+ *              the grid exactly.
+ * \param[in] (zlo,zhi) the range of field values to use in the color
+ *                    palette, which must be finite.
+ * \param[in] p_ind the palette index. */
+void gp_matrix::output_bitmap_downsample(const char* filename,int k,float zlo,float zhi,int p_ind) {
+#ifdef HAS_PNG
+    if(gp_isinf(zlo)||gp_isinf(zhi)) fatal_error("The color range must be finite",1);
+    check_downsample(k);
+
+    // Tabulate the linear light values of the color components, scaled so that
+    // adding up a block gives its average
+    int i,j,l,m2=m/k,n2=n/k;
+    double lin[256],fac=1./(double(k)*k);
+    for(i=0;i<256;i++) lin[i]=fac*gp_srgb_to_linear(i/255.);
+
+    // Assemble bitmap information, one row of blocks at a time
+    png_bytep *rowp=new png_bytep[n2];
+    png_byte *row=new png_byte[3*k];
+    double *acc=new double[3*m2],*ap,*ae=acc+3*m2,izra=gp_izra(zlo,zhi);
+    float *fp=f;
+    for(j=n2-1;j>=0;j--) {
+        for(ap=acc;ap<ae;ap++) *ap=0;
+        for(l=0;l<k;l++) for(ap=acc;ap<ae;ap+=3) {
+            png_byte *rp=row,*re=row+3*k;
+            for(i=0;i<k;i++,fp++) gp_png_col(*fp,zlo,izra,gp_pals[p_ind],nan_col,rp);
+            for(rp=row;rp<re;rp+=3) {
+                *ap+=lin[*rp];ap[1]+=lin[rp[1]];ap[2]+=lin[rp[2]];
+            }
+        }
+
+        // Convert the averages back to sRGB. Rounding errors in the sum can
+        // take white slightly over one, but by far less than half a level.
+        png_byte *rp=(rowp[j]=new png_byte[3*m2]);
+        for(ap=acc;ap<ae;ap++)
+            *(rp++)=static_cast<png_byte>(255*gp_linear_to_srgb(*ap)+0.5);
+    }
+
+    // Output the file
+    gp_matrix_png_write(m2,n2,rowp,filename,png_level);
+
+    // Free dynamically allocated memory
+    for(j=0;j<n2;j++) delete [] rowp[j];
+    delete [] acc;
+    delete [] row;
     delete [] rowp;
 #else
 

@@ -194,6 +194,26 @@ rendering many frames, `-z 1` is about four times faster than the default
 compression level of 6, for files about 50% larger. The option takes levels
 from 0 (no compression) to 9, and **colorbar** accepts it too.
 
+A field on a very fine grid can have far more values than a figure can show,
+which makes the image needlessly large. There are two ways to downsample it by
+an integer factor, such as 4:
+
+- `-d 4` averages the data, replacing each 4 &times; 4 block of values by its
+  mean, and then colors the result. Every pixel is a color from the palette, so
+  it can be read off a color bar.
+- `-b 4` colors every value and then averages the bitmap, blending each 4
+  &times; 4 block of colors into one pixel. This is closer to what the eye sees
+  when the full image is too fine to resolve, but blended colors may not be in
+  the palette.
+
+The factor must divide both dimensions of the grid exactly, so that the image
+still covers the same area, and otherwise the program stops with an error. If
+the field is cropped with `-c`, the crop is done first, and its size is what
+must be divisible. With `-d`, NaN values are left out of the average, and a block
+becomes NaN if more than half of it is NaN. The older `-h` option halves the
+resolution of the data, can be repeated, and also accepts odd sizes. It is
+applied before the crop, so crop indices then refer to the halved grid.
+
 In addition the waves test field can be clipped by the superellipse field
 using the command
 ```Shell
